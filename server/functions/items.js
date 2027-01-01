@@ -55,4 +55,17 @@ function parseSajuProducts(src) {
   return out;
 }
 
-module.exports = { resolve, owned, buy, parseSajuProducts };
+/** 01-01 님 "1번으로 가" (환불 = 쓴 만큼 빼고 남은 유료 달만 부분 취소).
+    order = { dal, amount(원), refundedDal, approvedAt(ISO) }. 남은 유료 달 = min(지갑 유료 잔액, 이 주문에서 아직 안 돌려준 달).
+    산 물건(덱·꾸미기·사주 풀이)과 리딩에 쓴 달은 '사용분'이라 안 돌려줌 → 이용권은 회수하지 않음.
+    결제 7일 안: 수수료 0 / 7일 지나면 10% (약관 청약철회·환불). 반환 { dal, won, fee } */
+function refundQuote(w, order, now) {
+  const left = Math.max(0, (order.dal || 0) - (order.refundedDal || 0));
+  const dal = Math.max(0, Math.min(Math.floor((w.paid || 0) * 10 + 1e-6) / 10, left));
+  if (!(dal > 0) || !(order.amount > 0) || !(order.dal > 0)) return { dal: 0, won: 0, fee: 0 };
+  const paidAt = Date.parse(order.approvedAt || "") || 0, late = !paidAt || now - paidAt > 7 * 864e5;
+  const base = Math.floor(order.amount * dal / order.dal), fee = late ? Math.ceil(base * 0.1) : 0;
+  return { dal, won: base - fee, fee };
+}
+
+module.exports = { resolve, owned, buy, parseSajuProducts, refundQuote };

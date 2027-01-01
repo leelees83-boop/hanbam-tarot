@@ -5,6 +5,7 @@
    함수 3개
    1) confirmPayment  결제 승인: 로그인 확인 → 상품표 가격 대조 → 토스 승인 → 달파편이면 wallets/{uid}.paid 에 더함 (같은 주문 한 번)
    2) dalApi          달파편 지갑: state / spend / record / attend / friend / invite_join / spend_item / saju_ent  (잔액·칸·보상·이용권은 여기서만 바뀜)
+   2-1) refundOrder   운영자 환불 (01-01 님 "1번"): 남은 유료 달만큼만 토스 부분 취소 → 지갑 차감. 산 물건·사용분은 안 돌려주고 이용권도 안 거둠
    3) tossWebhook     토스 결제 취소 알림 → 토스에 다시 물어 확인 → 취소된 만큼 잔액·달 칸 차감
    4) pushApi · dailyPush · dailySajuPush · pushTest   매일 아침 7시 웹 푸시 (push.js, 2026-12-30)
 
@@ -225,6 +226,45 @@ exports.dalApi = onRequest({ region: REGION }, async (req, res) => {
 
 /* ── 3) 토스 결제 취소 알림 ── 개발자센터 > 웹훅에 이 주소 등록 (PAYMENT_STATUS_CHANGED)
    알림 내용은 믿지 않고 토스에 paymentKey 로 다시 물어서 확인 */
+/* ── 2-1) 운영자 환불: 남은 유료 달만 부분 취소 (01-01 님 "1번으로 가") ──
+   운영자 계정(커스텀 클레임 admin=true)만. 토스 콘솔에서 직접 전액 취소하지 말고 이걸로 해야 '쓴 만큼 빼고'가 지켜짐.
+   dryRun=true 면 얼마 돌려줄지만 보여 줌. 실결제 전(테스트 키)에는 테스트 결제에서만 움직임 */
+exports.refundOrder = onRequest({ region: REGION, secrets: [TOSS_SECRET_KEY] }, async (req, res) => {
+  if (cors(req, res)) return;
+  try {
+    const user = await who(req);
+    if (!user.admin) throw fail(403, "운영자만");
+    const b = req.body || {}, orderId = String(b.orderId || ""), reason = String(b.reason || "고객 요청 환불").slice(0, 100);
+    if (!/^[A-Za-z0-9\-_=]{6,64}$/.test(orderId)) throw fail(400, "주문 번호가 이상해");
+    const orderRef = db.collection("orders").doc(orderId), o = await orderRef.get();
+    if (!o.exists || o.data().status !== "DONE" && o.data().status !== "PARTIAL_CANCELED") throw fail(404, "환불할 수 있는 주문이 아니야");
+    const od = o.data(), ws = await db.collection("wallets").doc(od.uid).get();
+    const q = ITEMS.refundQuote(ws.exists ? ws.data() : { paid: 0 }, od, Date.now());
+    if (b.dryRun || !q.won) return res.json({ ok: true, quote: q, dryRun: !!b.dryRun });
+    const r = await fetch("https://api.tosspayments.com/v1/payments/" + encodeURIComponent(od.paymentKey) + "/cancel", {
+      method: "POST",
+      headers: { Authorization: "Basic " + Buffer.from(TOSS_SECRET_KEY.value() + ":").toString("base64"), "Content-Type": "application/json", "Idempotency-Key": "rf-" + orderId + "-" + ((od.refundedDal || 0) * 10) },
+      body: JSON.stringify({ cancelReason: reason, cancelAmount: q.won })
+    });
+    const pay = await r.json();
+    if (!r.ok) throw fail(400, pay.message || "토스 취소 실패");
+    let out = null;
+    await db.runTransaction(async (t) => {
+      const o2 = await t.get(orderRef), od2 = o2.data();
+      if ((od2.refundedDal || 0) !== (od.refundedDal || 0)) return;   /* 웹훅이 먼저 처리함 */
+      const { ref, w } = await wallet(t, od.uid), back = Math.min(q.dal, w.paid);
+      w.paid = K.r1(w.paid - back); t.set(ref, clean(w));
+      t.update(orderRef, { status: pay.status || "PARTIAL_CANCELED", refundedDal: K.r1((od2.refundedDal || 0) + q.dal) });
+      log(t, od.uid, { type: "refund", paid: -back, won: q.won, fee: q.fee, order: orderId, by: user.uid });
+      out = { back, won: q.won, fee: q.fee };
+    });
+    return res.json({ ok: true, result: out });
+  } catch (e) {
+    return res.status(e.status || 500).json({ message: e.status ? e.message : "서버 오류" });
+  }
+});
+
+/* ── 3) 토스 취소 알림 ── */
 exports.tossWebhook = onRequest({ region: REGION, secrets: [TOSS_SECRET_KEY] }, async (req, res) => {
   try {
     const d = (req.body && req.body.data) || {}, paymentKey = d.paymentKey;
@@ -240,10 +280,11 @@ exports.tossWebhook = onRequest({ region: REGION, secrets: [TOSS_SECRET_KEY] }, 
       const target = Math.min(od.dal, Math.round(od.dal * canceled / od.amount)), delta = target - (od.refundedDal || 0);
       if (delta <= 0) return;
       const { ref, w } = await wallet(t, od.uid);
+      const over = delta > w.paid;   /* 01-01: 토스 콘솔에서 남은 달보다 많이 취소한 경우 → 운영자 확인용 표시 (이용권은 안 거둠) */
       const rf = K.refund(w, delta);
       t.set(ref, clean(w));
       t.update(orderRef, { status: pay.status, refundedDal: target });
-      log(t, od.uid, { type: "refund", paid: -rf.back, cells: -rf.cut, order: pay.orderId });
+      log(t, od.uid, { type: "refund", paid: -rf.back, cells: -rf.cut, order: pay.orderId, overRefund: over });
     });
     return res.status(200).send("ok");
   } catch (e) {
