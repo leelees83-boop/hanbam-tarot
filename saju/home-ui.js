@@ -436,7 +436,7 @@ function lockPanel(id, opt, note) {
   out.innerHTML = '<div class="sj-head"><p class="sj-kick">한밤사주</p><h2>' + esc(name) + '</h2><p class="sj-badges"><span>' + esc(sc) + '</span></p></div>' +
     '<div class="sj-lock"><p class="sj-lock-n"><b>달 ' + n + '개</b>로 펼쳐 봐</p><p class="sj-lock-s">한 번 펼치면 같은 범위는 이 기기에서 다시 달이 들지 않아 · 내 유료 달 ' + have + '개</p>' +
     (note ? '<p class="sj-lock-e">' + esc(note) + '</p>' : '') +
-    (have >= n ? '<button type="button" class="sj-unlock" data-unlock="' + id + '">달 ' + n + '개로 펼치기</button>' : '<a class="sj-unlock" href="/menu.html#shop">달 채우러 가기</a>') +
+    ((have >= n || (window.DalStore && DalStore.remote && DalStore.remote())) ? '<button type="button" class="sj-unlock" data-unlock="' + id + '">달 ' + n + '개로 펼치기</button>' : '<a class="sj-unlock" href="/menu.html#shop">달 채우러 가기</a>') +
     '<p class="sj-lock-f">기본 풀이와 오늘의 운세·정통 사주 상세는 무료야</p></div>';
   out.dataset.lock = JSON.stringify(opt || {});
   out.hidden = false; show();
@@ -446,7 +446,7 @@ document.addEventListener('click', (ev) => {
   const id = b.dataset.unlock, opt = JSON.parse(out.dataset.lock || '{}'), n = priceOf(id);
   b.disabled = true; b.textContent = '펼치는 중…';
   /* 01-01 L4-B: 서버에는 생년월일 대신 SHA-256 열쇠만 보냄 (다른 기기·새로고침에도 같은 풀이는 한 번만) */
-  const whoHash = (window.crypto && crypto.subtle) ? crypto.subtle.digest('SHA-256', new TextEncoder().encode(whoKey())).then((b) => Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, '0')).join('')) : Promise.resolve('');
+  const whoHash = (window.crypto && crypto.subtle) ? crypto.subtle.digest('SHA-256', new TextEncoder().encode(((window.MTAuth && MTAuth.user() && MTAuth.user().uid) || '') + '|' + whoKey())).then((b) => Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, '0')).join('')) : Promise.resolve('');
   whoHash.then((who) => DalStore.spendItemAsync(n, 'saju_' + id, { scope: String(scopeOf(id, opt)).replace(/[^0-9A-Za-z:_\-]/g, '').slice(0, 40), who })).then((r) => {
     if (r && r.ok) { entPut(id, opt); try { window.HNav && HNav.dal(); } catch (_) {} open(id, opt); }
     else lockPanel(id, opt, r && r.need ? '유료 달이 ' + r.need + '개 모자라' : '지금은 펼치지 못했어. 잠시 뒤에 다시 해 줘');

@@ -1,5 +1,6 @@
-node_modules/
+saju-prices.json
 catalog.js
 dalcore.js
 config.js
 content.js
+node_modules/

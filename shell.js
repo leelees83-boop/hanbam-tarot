@@ -561,8 +561,8 @@
         else { toast("지금은 얻을 수 없어. 잠시 뒤에 다시 해 줘"); render(); }
         return;
       }
-      return MTAuth.grantDalItem(it, "dal-" + it.id + "-" + res.ts).then(function () {
-        dalToast(it.name + " · 유료 달파편 " + dn(res.n) + "개로 얻었어", 1);
+      return MTAuth.grantDalItem(it, "dal-" + it.id + "-" + (res.ts || Date.now())).then(function () {
+        dalToast(res.already ? it.name + " · 이미 가지고 있어서 달은 안 빠졌어" : it.name + " · 유료 달파편 " + dn(res.paid != null ? res.paid : res.n) + "개로 얻었어", 1);   /* 01-01 L4-B 검수: 이미 가진 것 문구 */
         return refresh().then(function () { scrollTo(0, y); });
       }, function (e) { toast((e && e.message) || "지급에 실패했어"); refresh(); });
     });

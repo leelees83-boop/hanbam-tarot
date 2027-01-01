@@ -22,7 +22,7 @@ const admin = require("firebase-admin");
 const CATALOG = require("./catalog.js");
 const K = require("./dalcore.js");
 const ITEMS = require("./items.js");   /* 01-01 L4-B: 상점 꾸미기·덱 + 한밤사주 유료 풀이를 서버에서 확인 */
-let SAJU_PRICES = {}; try { SAJU_PRICES = require("./saju-prices.json"); } catch (_) {}
+const SAJU_PRICES = require("./saju-prices.json");   /* 없으면 시작부터 멈춤 (sync.js 가 배포 전에 만듦) */
 admin.initializeApp();
 const db = admin.firestore();
 const FV = admin.firestore.FieldValue;
@@ -209,7 +209,7 @@ exports.dalApi = onRequest({ region: REGION }, async (req, res) => {
           else t.set(entRef, Object.assign({}, ent, { updatedAt: FV.serverTimestamp() }), { merge: true });
           log(t, uid, { type: "spend_item", item: String(b.item), paid: out.charged });
         }
-        result = { ok: true, paid: out.charged, already: out.already, n: r.price }; state = pub(w);
+        result = { ok: true, paid: out.charged, already: out.already, n: r.price, ts: now }; state = pub(w);
       });
     } else if (act === "saju_ent") {   /* 01-01 L4-B: 다른 기기에서 로그인해도 연 풀이를 다시 안 받게, 내 열쇠 목록 */
       const ss = await db.collection("sajuEnt").doc(uid).get();
