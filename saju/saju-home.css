@@ -166,3 +166,28 @@
 .sj-lock .sj-unlock+.sj-unlock{margin-left:8px}
 .sj-unlock.sj-kakao{background:#FEE500;color:#191919}.sj-unlock.sj-naver{background:#03C75A;color:#fff}
 @media(max-width:560px){.sj-lock .sj-unlock{display:flex;width:100%}.sj-lock .sj-unlock+.sj-unlock{margin-left:0;margin-top:10px}}
+
+/* 01-01 님 OK (L4 "그림 사주"): 정통 사주·만세력·오행 결과 맨 위 그림 요약. 님 아이콘 스프라이트 그대로 (60갑자 92px 칸 10×6, 음양오행 78px 칸 6개) */
+.sv{margin:6px 0 14px}
+.sv-h{display:flex;align-items:baseline;gap:8px;margin:14px 0 8px;font-size:18px}.sv-h small{font-size:13px;color:var(--hb-dim);font-weight:400}
+.sv-pil{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sv-col{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center;padding:8px 3px;border-radius:14px;background:#FFFDF6;border:1px solid #E3D3B0}
+.sv-col.me{box-shadow:0 0 0 3px #F3DC9A;border-color:#E2C06A}
+.sv-col>p{margin:0;font-size:12px;color:var(--hb-dim);word-break:keep-all}.sv-col.me>p{color:var(--hb-ink);font-weight:700}
+.sv-gz{--s:min(18vw,72px);width:var(--s);height:var(--s);display:block;background:url(/assets/saju/icons/gapja60.webp) no-repeat;background-size:calc(var(--s)*10) calc(var(--s)*6);border-radius:14px}
+.sv-gz.sv-none{background:none;border:2px dashed #E3D3B0;opacity:.5}
+.sv-col b{font-size:16px}.sv-col small{font-size:12px;color:var(--hb-dim);line-height:1.3;word-break:keep-all}
+.sv-lg{margin:6px 0 0;font-size:12.5px;color:var(--hb-dim)}.sv-lg.c{text-align:center}
+.sv-five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding-top:8px}
+.sv-fv{position:relative;min-width:0;padding:9px 2px 7px;text-align:center;border-radius:14px;background:#FFFDF6;border:1px solid #E3D3B0;--c:#7F8290}
+.sv-wood{--c:#5F8F5B}.sv-fire{--c:#A9668A}.sv-earth{--c:#B58D45}.sv-metal{--c:#7F8290}.sv-water{--c:#4C6C93}
+.sv-oh{--s:36px;width:var(--s);height:var(--s);display:block;margin:0 auto;flex:none;background:url(/assets/saju/icons/ohaeng6.webp) no-repeat;background-size:calc(var(--s)*6) var(--s)}
+.sv-fv b{display:block;font-size:14px;color:var(--hb-ink)}
+.sv-dots{display:flex;justify-content:center;flex-wrap:wrap;gap:3px;min-height:9px;margin-top:3px}.sv-dots i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.sv-fv em{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:999px;white-space:nowrap}
+.sv-fv em.hi{background:var(--c);color:#fff}.sv-fv em.lo{background:#fff;color:var(--c);border:1px solid var(--c)}
+.sv-wheel{display:block;width:min(220px,62vw);height:auto;aspect-ratio:1;margin:12px auto 0;border-radius:20px}
+.sv-sum{display:grid;gap:8px;margin-top:12px}
+.sv-sc{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:#FFFDF6;border:1px solid #E3D3B0}
+.sv-sc .sv-oh{--s:46px;margin:0}.sv-sc p{margin:0;font-size:15px;min-width:0}.sv-sc p small{display:block;font-size:13px;color:var(--hb-dim)}
+@media(min-width:900px){.sv-gz{--s:92px}.sv-col b{font-size:19px}.sv-col small{font-size:14px}.sv-oh{--s:48px}.sv-fv b{font-size:17px}.sv-h{font-size:22px}.sv-sc p{font-size:17px}.sv-sc .sv-oh{--s:52px}}

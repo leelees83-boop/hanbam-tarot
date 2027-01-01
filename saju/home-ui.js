@@ -7,6 +7,7 @@ import { MORE, MORE_NAME, PURPOSES, DREAMS } from './js/saju-more.js'; // 12-31 
 import { PRODUCTS, priceOf } from './js/saju-products.js?v=2';
 import { DETAIL, DETAIL_NAME } from './js/saju-detail.js?v=3'; // 01-01 님 "상세 풀이 엔진 전부"
 import { cardOfPillar } from './js/saju-60gapja.js'; // 12-31 결과 보내기 미리보기 = 님 60갑자 카드 // 12-31 님 "다른 데서 잠그는 건 우리도 값 매겨 잠궈"
+import { visualTop } from './js/saju-visual.js'; // 01-01 님 OK: 그림 사주 (님 60갑자·오행 아이콘)
 
 const READY = ['chart', 'luck', 'today', 'compat', 'luckyNumber', 'archive', 'newyear', ...Object.keys(MORE), ...Object.keys(DETAIL)];
 const NAME = { chart: '내 사주 · 만세력', luck: '대운·세운', today: '오늘의 사주', compat: '궁합', luckyNumber: '행운의 번호', archive: '내 사주 기록', newyear: '2027 신년운세', ...MORE_NAME, ...DETAIL_NAME };
@@ -262,6 +263,7 @@ function render(id, r, extra) {
     '<div class="sj-head"><p class="sj-kick">한밤사주</p><h2>' + esc(extra && extra.title || NAME[id] || '') + '</h2>' +
     '<p class="sj-badges">' + r.badges.map((b) => '<span' + (/주간은 전통/.test(b) ? ' class="warn"' : '') + '>' + esc(b) + '</span>').join('') + '</p></div>' +
     '<p class="adz adz-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 15l1.6-6 1.6 6M7.5 13.2h2.2M13 9v6h1.4a3 3 0 0 0 0-6z"/><path d="M3.5 20.5 20.5 3.5"/></svg><b>광고 0</b><span>이 결과 앞뒤로 광고 없어</span></p>' + (extra && extra.pre || '') + (id === 'archive' ? '' : ttsBar()) +
+    (id === 'chart' && me ? visualTop(me) : '') +
     '<ol class="sj-sum">' + r.summary3.map((s, i) => '<li><i>' + (i + 1) + '</i>' + esc(s) + '</li>').join('') + '</ol>' +
     r.blocks.map((b) => block(b, id)).join('') + deepBtn(id) + next + tools + shareRow(id, r, extra) +
     '<div class="sj-disc"><p class="sj-local">기기 안에서만 계산해요 · 서버로 보내지 않아요</p>' + (r.disclaimers || DISCLAIMERS).map((d) => '<p>' + esc(d) + '</p>').join('') + '</div>';
