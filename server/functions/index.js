@@ -7,6 +7,7 @@
    2) dalApi          달파편 지갑: state / spend / record / attend / friend / invite_join / spend_item / saju_ent  (잔액·칸·보상·이용권은 여기서만 바뀜)
    2-1) refundOrder   운영자 환불 (01-01 님 "1번"): 남은 유료 달만큼만 토스 부분 취소 → 지갑 차감. 산 물건·사용분은 안 돌려주고 이용권도 안 거둠
    3) tossWebhook     토스 결제 취소 알림 → 토스에 다시 물어 확인 → 취소된 만큼 잔액·달 칸 차감
+   5) killBilling     예산 초과 알림 → 결제 연결 끊기 (guard.js). 모든 함수: App Check · 사용자별 횟수 제한 · 최대 인스턴스 수 제한
    4) pushApi · dailyPush · dailySajuPush · pushTest   매일 아침 7시 웹 푸시 (push.js, 2026-12-30)
 
    Firestore 모양
@@ -18,6 +19,8 @@
    inviteCodes/{code}       { uid }                                                                                                 서버만
    devices/{deviceId}       { uids[], inviteUsedBy }                                                                                서버만  */
 const { onRequest, onCall, HttpsError } = require("firebase-functions/v2/https");
+const { setGlobalOptions } = require("firebase-functions/v2");
+setGlobalOptions({ region: "asia-northeast3", maxInstances: 5 });   /* 01-01 보안: 공격받아도 함수가 한없이 늘지 않게 (함수별로 더 낮게 따로 씀) */
 const { defineSecret } = require("firebase-functions/params");
 const admin = require("firebase-admin");
 const CATALOG = require("./catalog.js");
@@ -26,6 +29,7 @@ const ITEMS = require("./items.js");   /* 01-01 L4-B: 상점 꾸미기·덱 + �
 const SAJU_PRICES = require("./saju-prices.json");   /* 없으면 시작부터 멈춤 (sync.js 가 배포 전에 만듦) */
 admin.initializeApp();
 const db = admin.firestore();
+const GUARD = require("./guard.js"), G = GUARD.make(admin, db);   /* 01-01 보안: App Check · 요청 횟수 제한 · 예산 초과 차단 */
 const FV = admin.firestore.FieldValue;
 const TOSS_SECRET_KEY = defineSecret("TOSS_SECRET_KEY");
 const REGION = "asia-northeast3";
@@ -34,7 +38,7 @@ const NEW_ACCOUNT_MS = 30 * 60 * 1000;   /* 가입 후 30분 안에만 '새로 �
 
 function cors(req, res) {
   res.set("Access-Control-Allow-Origin", ALLOW_ORIGIN);
-  res.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  res.set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Firebase-AppCheck");
   res.set("Access-Control-Allow-Methods", "POST, OPTIONS");
   if (req.method === "OPTIONS") { res.status(204).send(""); return true; }
   if (req.method !== "POST") { res.status(405).json({ message: "POST only" }); return true; }
@@ -61,10 +65,12 @@ function log(t, uid, row) { t.set(db.collection("wallets").doc(uid).collection("
 function newCode() { const a = "abcdefghijkmnpqrstuvwxyz23456789"; let s = "m"; for (let i = 0; i < 8; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
 
 /* ── 1) 결제 승인 ── */
-exports.confirmPayment = onRequest({ region: REGION, secrets: [TOSS_SECRET_KEY] }, async (req, res) => {
+exports.confirmPayment = onRequest({ region: REGION, secrets: [TOSS_SECRET_KEY], maxInstances: 3 }, async (req, res) => {
   if (cors(req, res)) return;
   try {
+    await G.appCheck(req);
     const user = await who(req);
+    await G.limit("pay_" + user.uid, 10, 60);   /* 결제 승인 1분에 10번까지 */
     const { paymentKey, orderId, amount, itemId } = req.body || {};
     const item = CATALOG.get(itemId);
     if (!item || !paymentKey || !/^[A-Za-z0-9\-_=]{6,64}$/.test(orderId || "")) return res.status(400).json({ message: "잘못된 요청" });
@@ -104,10 +110,13 @@ exports.confirmPayment = onRequest({ region: REGION, secrets: [TOSS_SECRET_KEY] 
 });
 
 /* ── 2) 달파편 지갑 ── */
-exports.dalApi = onRequest({ region: REGION }, async (req, res) => {
+exports.dalApi = onRequest({ region: REGION, maxInstances: 5 }, async (req, res) => {
   if (cors(req, res)) return;
   try {
+    await G.appCheck(req);
     const user = await who(req), uid = user.uid, b = req.body || {}, act = b.action;
+    await G.limit("dal_" + uid, 60, 60);   /* 한 사람 1분에 60번까지 */
+    if (act === "spend_item" || act === "invite_join") await G.limit(act + "_" + uid, 10, 60);   /* 사기·초대는 1분에 10번까지 */
     const device = /^d[a-z0-9]{6,24}$/.test(b.device || "") ? b.device : "";
     let result = null, state = null;
 
@@ -229,11 +238,12 @@ exports.dalApi = onRequest({ region: REGION }, async (req, res) => {
 /* ── 2-1) 운영자 환불: 남은 유료 달만 부분 취소 (01-01 님 "1번으로 가") ──
    운영자 계정(커스텀 클레임 admin=true)만. 토스 콘솔에서 직접 전액 취소하지 말고 이걸로 해야 '쓴 만큼 빼고'가 지켜짐.
    dryRun=true 면 얼마 돌려줄지만 보여 줌. 실결제 전(테스트 키)에는 테스트 결제에서만 움직임 */
-exports.refundOrder = onRequest({ region: REGION, secrets: [TOSS_SECRET_KEY] }, async (req, res) => {
+exports.refundOrder = onRequest({ region: REGION, secrets: [TOSS_SECRET_KEY], maxInstances: 1 }, async (req, res) => {
   if (cors(req, res)) return;
   try {
     const user = await who(req);
     if (!user.admin) throw fail(403, "운영자만");
+    await G.limit("refund_" + user.uid, 20, 3600);
     const b = req.body || {}, orderId = String(b.orderId || ""), reason = String(b.reason || "고객 요청 환불").slice(0, 100);
     if (!/^[A-Za-z0-9\-_=]{6,64}$/.test(orderId)) throw fail(400, "주문 번호가 이상해");
     const orderRef = db.collection("orders").doc(orderId), o = await orderRef.get();
@@ -265,7 +275,7 @@ exports.refundOrder = onRequest({ region: REGION, secrets: [TOSS_SECRET_KEY] }, 
 });
 
 /* ── 3) 토스 취소 알림 ── */
-exports.tossWebhook = onRequest({ region: REGION, secrets: [TOSS_SECRET_KEY] }, async (req, res) => {
+exports.tossWebhook = onRequest({ region: REGION, secrets: [TOSS_SECRET_KEY], maxInstances: 2 }, async (req, res) => {
   try {
     const d = (req.body && req.body.data) || {}, paymentKey = d.paymentKey;
     if (!paymentKey || !/^[A-Za-z0-9\-_=]{6,200}$/.test(paymentKey)) return res.status(200).send("ignored");
@@ -310,6 +320,9 @@ exports.useCredit = onCall({ region: REGION }, async (req) => {
     return { credits: n - 1 };
   });
 });
+
+/* 01-01 보안: 예산 알림이 한도를 넘으면 결제 연결을 끊음 (guard.js · README-blaze.md) */
+exports.killBilling = GUARD.killBillingFn(REGION);
 
 /* 01-01 네이버 로그인 (naver.js) */
 Object.assign(exports, require("./naver.js"));

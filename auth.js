@@ -52,6 +52,10 @@
       .then(function () { return loadScript(FB_BASE + "firebase-auth-compat.js"); })
       .then(function () {
         var app = firebase.initializeApp(CFG.firebase);
+        /* 01-01 보안: 우리 사이트에서 온 요청이라는 표(App Check). 키가 있을 때만, 로그인과 따로 뒤에서 받음 */
+        if (CFG.appCheckKey) state.acP = loadScript(FB_BASE + "firebase-app-check-compat.js").then(function () {
+          var ac = firebase.appCheck(); ac.activate(new firebase.appCheck.ReCaptchaEnterpriseProvider(CFG.appCheckKey), true); return ac;
+        }).catch(function () { return null; });
         state.fb = { auth: firebase.auth(), db: null };
         state.fb.auth.getRedirectResult().catch(function (e) { state.authError = authMsg(e); });
         /* 01-01 네이버: 서버(naverCallback)가 #fbct=맞춤토큰 을 붙여 돌려보내면 그걸로 로그인하고 주소에서 바로 지움 */
@@ -160,6 +164,8 @@
       try { localStorage.removeItem(K_TEST_USER); } catch (e) {}
       state.user = null; emit(); return Promise.resolve();
     },
+    /* 01-01 보안: 서버 요청에 붙일 App Check 표. 없으면 빈 글자 (서버가 monitor 모드면 그래도 통과) */
+    appCheckToken: function () { return state.acP ? state.acP.then(function (ac) { return ac ? ac.getToken(false).then(function (r) { return (r && r.token) || ""; }, function () { return ""; }) : ""; }) : Promise.resolve(""); },
     idToken: function () { return state.live && state.fb && state.fb.auth.currentUser ? state.fb.auth.currentUser.getIdToken() : Promise.resolve(null); },
     migration: function () { return state.user ? lsGet("mt.migrated." + state.user.uid, null) : null; },
     syncError: function () { return state.syncError || null; },

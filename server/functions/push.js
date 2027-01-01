@@ -56,7 +56,7 @@ function kstDate(ms) { return new Date((ms || Date.now()) + 9 * 3600e3).toISOStr
 
 function cors(req, res) {
   res.set("Access-Control-Allow-Origin", ALLOW_ORIGIN);
-  res.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  res.set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Firebase-AppCheck");
   res.set("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.set("Vary", "Origin");
   if (req.method === "OPTIONS") { res.status(204).send(""); return true; }

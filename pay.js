@@ -78,8 +78,9 @@
 
       if (CFG.confirmUrl) {
         /* 실서비스: 서버가 토스 승인 API 호출 + Firestore 에 이용권 기록 */
-        return MTAuth.idToken().then(function (t) {
-          return fetch(CFG.confirmUrl, { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + (t || "") },
+        return Promise.all([MTAuth.idToken(), MTAuth.appCheckToken ? MTAuth.appCheckToken() : ""]).then(function (tt) {   /* 01-01 보안: App Check 표 같이 */
+          var t = tt[0], h = { "Content-Type": "application/json", "Authorization": "Bearer " + (t || "") }; if (tt[1]) h["X-Firebase-AppCheck"] = tt[1];
+          return fetch(CFG.confirmUrl, { method: "POST", headers: h,
             body: JSON.stringify({ paymentKey: q.paymentKey, orderId: q.orderId, amount: Number(q.amount), itemId: o.itemId }) });
         }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || "승인 실패"); return j; }); })
           .then(function (j) { o.status = "done"; o.paymentKey = q.paymentKey; lsSet("mt.order." + o.orderId, o); return { order: o, item: item, server: j }; });

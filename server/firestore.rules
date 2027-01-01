@@ -56,6 +56,9 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // 요청 횟수 세기: 서버만 (2027-01-01 보안)
+    match /rl/{id} { allow read, write: if false; }
+
     // 주문·결제 기록: 본인 것 읽기만
     match /orders/{orderId} {
       allow read: if signedIn() && resource.data.uid == request.auth.uid;

@@ -38,6 +38,9 @@ window.MT_CONFIG = {
   /* 달파편 서버 주소 (server/functions 의 dalApi). 비어 있으면 달파편은 이 기기에만 저장돼 (시험용).
      배포 뒤 나온 주소를 넣어: 예) https://asia-northeast3-modu-tarot.cloudfunctions.net/dalApi */
   dalApi: "",
+  /* 01-01 보안: App Check (reCAPTCHA Enterprise 사이트 키, 공개돼도 되는 키). 비어 있으면 App Check 안 씀.
+     님이 Firebase 콘솔 App Check 에서 사이트 등록 후 받은 키를 넣어 (README-blaze.md 5번) */
+  appCheckKey: "",
 
   /* 5) 매일 아침 7시 웹 푸시 (2026-12-30). 둘 다 채워야 설정의 알림 스위치가 켜져. 하나라도 비면 「준비 중」.
         vapidPublicKey = 공개 키(여기 넣어도 됨). 비밀 키는 절대 여기 말고 Firebase 시크릿 VAPID_PRIVATE_KEY 에만.

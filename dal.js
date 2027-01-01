@@ -42,8 +42,9 @@
   /* 서버 호출: POST dalApi {action, ...} + 로그인 토큰 */
   function call(action, body) {
     if (!remote()) return Promise.reject(new Error("서버 모드 아님"));
-    return MTAuth.idToken().then(function (t) {
-      return fetch(cfg().dalApi, { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + (t || "") }, body: JSON.stringify(Object.assign({ action: action, device: deviceId() }, body || {})) });
+    return Promise.all([MTAuth.idToken(), MTAuth.appCheckToken ? MTAuth.appCheckToken() : ""]).then(function (tt) {   /* 01-01 보안: App Check 표 같이 */
+      var t = tt[0], h = { "Content-Type": "application/json", "Authorization": "Bearer " + (t || "") }; if (tt[1]) h["X-Firebase-AppCheck"] = tt[1];
+      return fetch(cfg().dalApi, { method: "POST", headers: h, body: JSON.stringify(Object.assign({ action: action, device: deviceId() }, body || {})) });
     }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (j && j.state) putServer(j.state); if (!r.ok) { var e = new Error(j.message || "서버 오류"); e.code = j.code; e.data = j; throw e; } return j; }); });
   }
 
