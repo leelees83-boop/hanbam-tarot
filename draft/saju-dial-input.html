@@ -1,7 +1,7 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow">
+<!doctype html><html lang="ko" class="sj-room"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow">
 <title>시안 · 한밤사주 다이얼 입력 분리</title>
 <link rel="preload" href="/assets/fonts/gowun-batang/gb-400-118.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/gowun-batang/gb-400-119.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/gowun-batang/gb-700-118.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/fonts/gowun-batang.css?v=1">
-<link rel="preload" as="image" type="image/webp" imagesrcset="/assets/saju/gate/page08-760.webp 760w, /assets/saju/gate/page08-1011.webp 1011w, /assets/saju/gate/page08-1400.webp 1400w" imagesizes="(min-width:900px) 380px, min(72vw,380px)" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" imagesrcset="/assets/saju/gate/page08-760.webp 760w, /assets/saju/gate/page08-1011.webp 1011w, /assets/saju/gate/page08-1400.webp 1400w" imagesizes="(min-width:900px) 400px, min(80vw,400px)" fetchpriority="high">
 <link rel="stylesheet" href="/saju/saju-theme.css?v=3">
 <style>
 /* 2027-01-01 L4-B 시안: 다이얼 그림(님 원본 그대로)은 '장식', 실제 입력은 아래 판에서. 라이브 아님 */
@@ -10,10 +10,13 @@ body{margin:0;background:var(--hb-bg-0);color:var(--hb-ink);font-family:"Gowun B
 .w{max-width:560px;margin:0 auto;padding:14px 16px 90px}
 .note{background:var(--hb-bg-2);border:1px dashed var(--hb-gold);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--hb-dim);margin:0 0 14px}
 .stage{display:grid;gap:16px}
-/* 장식: 그림 자리 크기를 먼저 잡아 깜박임 없음 (1011×1920 비율) */
-.deco{margin:0 auto;width:min(72vw,380px);aspect-ratio:1011/1920;max-height:62vh;position:relative}
-.deco img{width:100%;height:100%;object-fit:contain;display:block;filter:saturate(.95)}
-.deco .sum{position:absolute;left:8%;right:8%;bottom:4%;background:rgba(255,253,246,.92);border:1px solid var(--hb-line);border-radius:14px;padding:8px 10px;text-align:center;font-size:15px;box-shadow:0 4px 14px rgba(126,90,31,.12)}
+/* 장식: 님 원본 그림을 라이브처럼 위쪽(링)만 보이게 자름(그림 파일은 그대로). 자리 크기를 먼저 잡아 깜박임 없음 */
+.deco{margin:0 auto;width:min(80vw,400px)}
+.ring{position:relative;width:100%;aspect-ratio:2022/2688;overflow:hidden;container-type:inline-size;border-radius:14px}
+.ring img{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:2022/3840;display:block;max-width:none}
+.pv{position:absolute;display:flex;align-items:center;justify-content:center;font-weight:800;line-height:1;color:#2A2130;background:#FAE8CF;border-radius:1.6cqw;box-shadow:0 0 .8cqw .7cqw #FAE8CF;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pv.hm{flex-direction:column;gap:2cqw;font-size:5.6cqw;border-radius:5cqw}
+.deco .sum{margin:10px 0 0;background:var(--hb-bg-1);border:1px solid var(--hb-line);border-radius:14px;padding:8px 10px;text-align:center;font-size:15px}
 .deco .sum b{font-size:18px}
 /* 입력 판 */
 .pad{background:var(--hb-bg-1);border:1px solid var(--hb-line);border-radius:20px;padding:14px 12px 16px;box-shadow:var(--hb-ring)}
@@ -42,8 +45,8 @@ body{margin:0;background:var(--hb-bg-0);color:var(--hb-ink);font-family:"Gowun B
 /* 태블릿·PC: 크고 시원하게, 그림 왼쪽 · 입력 오른쪽 */
 @media (min-width:900px){
   .w{max-width:1080px;padding:28px 32px 90px}
-  .stage{grid-template-columns:380px 1fr;align-items:center;gap:40px}
-  .deco{width:380px;max-height:none}
+  .stage{grid-template-columns:400px 1fr;align-items:center;gap:40px}
+  .deco{width:400px}
   .pad{padding:26px 24px}.pad h2{font-size:24px}
   .cell{grid-template-rows:auto 54px auto 54px auto;padding:10px 6px}
   .cell input{font-size:36px}.cell .k{font-size:15px}.cell .h{font-size:14px}
@@ -51,10 +54,16 @@ body{margin:0;background:var(--hb-bg-0);color:var(--hb-ink);font-family:"Gowun B
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><main class="w">
-<p class="note">시안이야 (라이브 아님). 위 다이얼 그림은 님 원본을 그대로 <b>장식</b>으로만 두고, 생일은 아래 <b>입력 판</b>에서 넣어. 숫자는 크게, ▲▼로 방향을 보여 주고, 숫자를 누르면 바로 써져.</p>
+<p class="note">시안이야 (라이브 아님). 위 다이얼 그림은 님 원본을 그대로 <b>장식</b>으로만 두고(숫자는 아래에서 넣은 값을 그대로 비춰 줌), 생일은 아래 <b>입력 판</b>에서 넣어. 숫자는 크게, ▲▼로 방향을 보여 주고, 숫자를 누르면 바로 써져.</p>
 <div class="stage">
-  <figure class="deco" aria-hidden="true">
-    <img src="/assets/saju/gate/page08-1011.webp" srcset="/assets/saju/gate/page08-760.webp 760w, /assets/saju/gate/page08-1011.webp 1011w, /assets/saju/gate/page08-1400.webp 1400w" sizes="(min-width:900px) 380px, min(72vw,380px)" width="1011" height="1920" alt="" fetchpriority="high" decoding="async">
+  <figure class="deco">
+    <div class="ring" aria-hidden="true">
+      <img src="/assets/saju/gate/page08-1011.webp" srcset="/assets/saju/gate/page08-760.webp 760w, /assets/saju/gate/page08-1011.webp 1011w, /assets/saju/gate/page08-1400.webp 1400w" sizes="(min-width:900px) 400px, min(80vw,400px)" width="1011" height="1920" alt="" fetchpriority="high" decoding="async">
+      <b class="pv" data-pv="y" style="left:45.697%;top:26.190%;width:15.826%;height:5.580%;font-size:7.2cqw"></b>
+      <b class="pv" data-pv="m" style="left:70.030%;top:53.423%;width:10.287%;height:6.547%;font-size:7.4cqw"></b>
+      <b class="pv" data-pv="d" style="left:48.863%;top:74.629%;width:10.287%;height:5.580%;font-size:7.2cqw"></b>
+      <b class="pv hm" data-pv="hm" style="left:14.5%;top:45%;width:20.5%;height:21%"></b>
+    </div>
     <figcaption class="sum" id="sum">1990년 1월 1일 · 낮 12시 00분</figcaption>
   </figure>
   <form class="pad" id="pad" novalidate onsubmit="event.preventDefault()">
@@ -92,7 +101,8 @@ body{margin:0;background:var(--hb-bg-0);color:var(--hb-ink);font-family:"Gowun B
     var tu=document.getElementById('tu').checked,cal=document.querySelector('[name=cal]:checked').value;
     var hh=S.h===0?'밤 12시':S.h<12?'오전 '+S.h+'시':S.h===12?'낮 12시':'오후 '+(S.h-12)+'시';
     document.getElementById('sum').innerHTML='<b>'+S.y+'년 '+S.m+'월 '+S.d+'일</b>'+(cal!=='solar'?' (음력'+(cal==='leap'?' 윤달':'')+')':'')+' · '+(tu?'시간 모름':hh+' '+pad(S.i,2)+'분');
-    document.getElementById('pad').classList.toggle('off',tu);}
+    document.getElementById('pad').classList.toggle('off',tu);
+    var q=function(k){return document.querySelector('[data-pv="'+k+'"]')};q('y').textContent=S.y;q('m').textContent=S.m;q('d').textContent=S.d;q('hm').innerHTML=tu?'<span>시</span><span>모름</span>':'<span>시</span><span>'+pad(S.h,2)+':'+pad(S.i,2)+'</span>';}
   function step(k,s){var f=F.filter(function(x){return x.k===k})[0],mx=fd(f),v=S[k]+s;if(v>mx)v=f.min;if(v<f.min)v=mx;S[k]=v;draw();}
   box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;step(b.closest('.cell').dataset.k,+b.dataset.s);});
   box.addEventListener('keydown',function(e){var c=e.target.closest('.cell');if(!c||e.target.tagName!=='INPUT')return;if(e.key==='ArrowUp'){e.preventDefault();step(c.dataset.k,1)}else if(e.key==='ArrowDown'){e.preventDefault();step(c.dataset.k,-1)}});
