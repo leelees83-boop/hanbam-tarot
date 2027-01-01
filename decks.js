@@ -16,7 +16,9 @@
     { id: "sogeum", name: "소금별", added: "2026-12-29a", desc: "소금 결정 행성의 수채 그림", art: [6, 19] },
     { id: "baekya", name: "백야", added: "2026-12-29b", desc: "한지 종이극장 입체 그림", art: [6, 19] },
     /* 01-01 님 "신규덱 2개 올려" + "둘다 9800원": 드라이브 '로맨틱 감성 타로 WebP' 78장+뒷면 그대로, 사이트 카드 순서로 번호 맞춤 */
-    { id: "romance", name: "로맨틱 감성", added: "2027-01-01a", desc: "장미빛 수채화 속 연인들", art: [6, 25] }
+    { id: "romance", name: "로맨틱 감성", added: "2027-01-01a", desc: "장미빛 수채화 속 연인들", art: [6, 25] },
+    /* 01-02 님 "덱붙이기시작 신규덱2개": 드라이브 '시네마틱 스트리트 타로' WebP 640×960 78장+뒷면 그대로, 사이트 카드 순서로 번호 맞춤 (9,800원) */
+    { id: "cinema", name: "시네마틱 스트리트", added: "2027-01-02a", desc: "노을빛 도시 거리의 영화 같은 장면", art: [6, 19] }
   ];
   L.sort(function (a, b) { return a.added < b.added ? 1 : a.added > b.added ? -1 : 0; });
   var by = {}; L.forEach(function (d, i) { d.dir = "/assets/packs/" + d.id + "/"; d.isNew = i === 0; by[d.id] = d; });
