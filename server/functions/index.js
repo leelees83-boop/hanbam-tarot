@@ -4,13 +4,14 @@
 
    함수 3개
    1) confirmPayment  결제 승인: 로그인 확인 → 상품표 가격 대조 → 토스 승인 → 달파편이면 wallets/{uid}.paid 에 더함 (같은 주문 한 번)
-   2) dalApi          달파편 지갑: state / spend / record / attend / friend / invite_join  (잔액·칸·보상은 여기서만 바뀜)
+   2) dalApi          달파편 지갑: state / spend / record / attend / friend / invite_join / spend_item / saju_ent  (잔액·칸·보상·이용권은 여기서만 바뀜)
    3) tossWebhook     토스 결제 취소 알림 → 토스에 다시 물어 확인 → 취소된 만큼 잔액·달 칸 차감
    4) pushApi · dailyPush · dailySajuPush · pushTest   매일 아침 7시 웹 푸시 (push.js, 2026-12-30)
 
    Firestore 모양
    wallets/{uid}            { paid, freeB, freeLast, cells, cycle, friend, stars, inviteCode, devices[], createdAt, updatedAt }  본인 읽기만
    wallets/{uid}/log/{id}   차감·충전·보상·환불 기록                                                                              본인 읽기만
+   sajuEnt/{uid}            { keys: { "풀이|범위|사람열쇠": {at, n} } }  한밤사주 유료 풀이 (01-01 L4-B)                                본인 읽기만
    orders/{orderId}         { uid, itemId, amount, status, dal, refundedDal }                                                       본인 읽기만
    invites/{초대받은uid}     { inviterUid, code, device, joinedAt, firstDrawAt, inviteeRewarded, inviterRewarded }                   두 사람 읽기만
    inviteCodes/{code}       { uid }                                                                                                 서버만
@@ -20,6 +21,8 @@ const { defineSecret } = require("firebase-functions/params");
 const admin = require("firebase-admin");
 const CATALOG = require("./catalog.js");
 const K = require("./dalcore.js");
+const ITEMS = require("./items.js");   /* 01-01 L4-B: 상점 꾸미기·덱 + 한밤사주 유료 풀이를 서버에서 확인 */
+let SAJU_PRICES = {}; try { SAJU_PRICES = require("./saju-prices.json"); } catch (_) {}
 admin.initializeApp();
 const db = admin.firestore();
 const FV = admin.firestore.FieldValue;
@@ -189,6 +192,28 @@ exports.dalApi = onRequest({ region: REGION }, async (req, res) => {
         log(t, uid, { type: "invite_join", bonus: K.C.INVITE_JOIN, inviter: inviterUid });
         result = { got: K.C.INVITE_JOIN }; state = pub(w);
       });
+    } else if (act === "spend_item") {   /* 01-01 L4-B: 화면 dal.js spendItemAsync 가 부르던 것. 가격은 서버 표에서, 이미 가진 건 0개 */
+      const r = ITEMS.resolve(b, CATALOG, SAJU_PRICES);
+      if (!r.ok) throw fail(r.status, r.message);
+      await db.runTransaction(async (t) => {
+        const entRef = db.collection("entitlements").doc(uid), sjRef = db.collection("sajuEnt").doc(uid);
+        const es = await t.get(entRef), ss = await t.get(sjRef);   /* 읽기를 쓰기보다 먼저 */
+        const { ref, w } = await wallet(t, uid), now = Date.now();
+        const ent = es.exists ? es.data() : {}, sj = (ss.exists && ss.data().keys) || {};
+        const out = ITEMS.buy(K, w, ent, sj, r, now);
+        state = pub(w);
+        if (!out.ok) throw fail(402, "유료 달이 모자라요", { need: out.need, state });
+        if (out.charged) {
+          t.set(ref, clean(w));
+          if (r.kind === "saju") t.set(sjRef, { keys: sj, updatedAt: now }, { merge: true });
+          else t.set(entRef, Object.assign({}, ent, { updatedAt: FV.serverTimestamp() }), { merge: true });
+          log(t, uid, { type: "spend_item", item: String(b.item), paid: out.charged });
+        }
+        result = { ok: true, paid: out.charged, already: out.already, n: r.price }; state = pub(w);
+      });
+    } else if (act === "saju_ent") {   /* 01-01 L4-B: 다른 기기에서 로그인해도 연 풀이를 다시 안 받게, 내 열쇠 목록 */
+      const ss = await db.collection("sajuEnt").doc(uid).get();
+      result = { keys: Object.keys((ss.exists && ss.data().keys) || {}) };
     } else {
       throw fail(400, "모르는 요청");
     }

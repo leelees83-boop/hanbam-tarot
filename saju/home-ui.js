@@ -445,7 +445,9 @@ document.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-unlock]'); if (!b || !window.DalStore) return;
   const id = b.dataset.unlock, opt = JSON.parse(out.dataset.lock || '{}'), n = priceOf(id);
   b.disabled = true; b.textContent = '펼치는 중…';
-  Promise.resolve(DalStore.spendItemAsync(n, 'saju_' + id)).then((r) => {
+  /* 01-01 L4-B: 서버에는 생년월일 대신 SHA-256 열쇠만 보냄 (다른 기기·새로고침에도 같은 풀이는 한 번만) */
+  const whoHash = (window.crypto && crypto.subtle) ? crypto.subtle.digest('SHA-256', new TextEncoder().encode(whoKey())).then((b) => Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, '0')).join('')) : Promise.resolve('');
+  whoHash.then((who) => DalStore.spendItemAsync(n, 'saju_' + id, { scope: String(scopeOf(id, opt)).replace(/[^0-9A-Za-z:_\-]/g, '').slice(0, 40), who })).then((r) => {
     if (r && r.ok) { entPut(id, opt); try { window.HNav && HNav.dal(); } catch (_) {} open(id, opt); }
     else lockPanel(id, opt, r && r.need ? '유료 달이 ' + r.need + '개 모자라' : '지금은 펼치지 못했어. 잠시 뒤에 다시 해 줘');
   }, () => lockPanel(id, opt, '지금은 펼치지 못했어. 잠시 뒤에 다시 해 줘'));
