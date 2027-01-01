@@ -39,6 +39,9 @@ if (form && art) {
     const sv = (n, v) => { if (E[n] !== a) E[n].value = v; };
     sv('y', S.y); sv('mo', S.mo); sv('d', S.d); sv('h', pad(S.h)); sv('mi', pad(S.mi));
     E.leap.checked = S.leap;
+    { const hh = $('[data-hint=h]', form), dd = $('[data-hint=d]', form);   // 01-01 입력 칸 아래 띠 이름 · 그 달 마지막 날
+      if (hh) hh.textContent = S.tu ? '' : ['자시 · 쥐', '축시 · 소', '인시 · 호랑이', '묘시 · 토끼', '진시 · 용', '사시 · 뱀', '오시 · 말', '미시 · 양', '신시 · 원숭이', '유시 · 닭', '술시 · 개', '해시 · 돼지'][Math.floor(((S.h + 1) % 24) / 2)];
+      if (dd) dd.textContent = '마지막 ' + dim() + '일'; }
     form.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
@@ -215,6 +218,29 @@ if (form && art) {
     // 결과를 이미 펼친 뒤 성별을 바꾸면 다시 계산 (대운 방향이 성별로 갈려)
     if (t.name === 'g') { const o = $('#sjOut'); if (o && !o.hidden && form.requestSubmit) form.requestSubmit(); }
   });
+
+    /* ── 01-01 님 OK (L4 시안 "다이얼 입력 분리"): 다이얼 그림은 장식, 입력은 아래 칸에서.
+        칸마다 ▲▼ 방향 버튼 · 큰 숫자 · 눌러서 바로 쓰기 · 시 칸엔 띠 이름, 일 칸엔 그 달 마지막 날 ── */
+  const NM = { y: '연', mo: '월', d: '일', h: '시', mi: '분' };
+  for (const n of ORDER) {
+    const inp = E[n], cell = inp && inp.closest('.p8-cell'); if (!cell || cell.classList.contains('v2')) continue;
+    const b = cell.querySelector('b'), val = document.createElement('span'); val.className = 'p8-val';
+    cell.insertBefore(val, b); val.appendChild(b); val.appendChild(inp);
+    const mk = (s, t) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'p8-ud'; x.dataset.s = s; x.textContent = t; x.setAttribute('aria-label', NM[n] + (s > 0 ? ' 하나 올리기' : ' 하나 내리기')); return x; };
+    cell.insertBefore(mk(1, '▲'), val); val.after(mk(-1, '▼'));
+    const h = document.createElement('span'); h.className = 'p8-hint'; h.dataset.hint = n; cell.appendChild(h);
+    cell.classList.add('v2'); cell.dataset.k = n;
+  }
+  const ymd = $('.p8-ymd', form); if (ymd) ymd.classList.add('v2');
+  form.addEventListener('click', (e) => {
+    const x = e.target.closest('.p8-ud'); if (!x) return;
+    e.preventDefault(); unlock(); read();
+    const kk = x.closest('.p8-cell').dataset.k; if ((kk === 'h' || kk === 'mi') && S.tu) return;
+    step(kk, +x.dataset.s);
+  });
+  /* 그림 위 고리는 이제 보여 주기만 (손가락·키보드 입력은 아래 칸) */
+  for (const z of $$('.p8-z', art)) { z.setAttribute('tabindex', '-1'); z.setAttribute('aria-hidden', 'true'); z.setAttribute('role', 'presentation'); }
+  art.classList.add('deco');
 
   read(); fix(); draw(); commit();
 }

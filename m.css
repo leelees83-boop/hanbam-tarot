@@ -200,13 +200,13 @@ h2.ch{margin-top:6px}
 .ribs{position:absolute;top:-24px;right:18px;display:flex;gap:6px;z-index:3}
 .rib{position:relative;height:40px;min-width:46px;padding:4px 8px 12px;border:0;border-radius:3px 3px 0 0;cursor:pointer;color:#fbecc4;font:700 11px/1.1 inherit;letter-spacing:-.02em;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 60%,#3e2469),color-mix(in srgb,var(--rc) 80%,#150c28) 50%,color-mix(in srgb,var(--rc) 45%,#000));clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);box-shadow:inset 0 0 0 1px rgba(243,220,154,.35);transition:transform .15s}
 .rib:hover{transform:translateY(-2px)}
-.pages{position:relative;display:grid;grid-template-columns:1fr}
+.pages{position:relative;display:grid;grid-template-columns:minmax(0,1fr)}.pg{min-width:0}
 .pg{display:none;position:relative;min-height:440px;border-radius:4px 8px 8px 4px;color:var(--hb-ink);font-family:var(--hb-serif);
  background:radial-gradient(130% 90% at 50% 40%,#361d69 0%,#271648 55%,#1f0f3e 100%);
  box-shadow:inset 0 0 0 1px rgba(243,220,154,.3),inset 0 0 36px rgba(0,0,0,.4),inset 10px 0 18px -10px rgba(0,0,0,.55),2px 3px 0 #190c34,4px 6px 0 #150c28}
 .pg::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:.4;background:repeating-radial-gradient(circle at 30% 20%,rgba(243,220,154,.05) 0 2px,transparent 2px 7px)}
 .pg.vis{display:block}
-@media(min-width:900px){.pages{grid-template-columns:1fr 1fr}.pages::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:26px;transform:translateX(-50%);pointer-events:none;background:linear-gradient(90deg,transparent,rgba(0,0,0,.45) 45%,rgba(0,0,0,.45) 55%,transparent)}
+@media(min-width:900px){.pages{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pages::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:26px;transform:translateX(-50%);pointer-events:none;background:linear-gradient(90deg,transparent,rgba(0,0,0,.45) 45%,rgba(0,0,0,.45) 55%,transparent)}
  .pg:nth-child(even){border-radius:8px 4px 4px 8px;box-shadow:inset 0 0 0 1px rgba(243,220,154,.3),inset 0 0 36px rgba(0,0,0,.4),inset -10px 0 18px -10px rgba(0,0,0,.55),-2px 3px 0 #190c34,2px 3px 0 #190c34,4px 6px 0 #150c28}}
 .pgi{position:relative;padding:18px 14px 6px}
 .pgh{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 2px}
@@ -438,3 +438,7 @@ body[data-pg="reading"]{background:#150c28}
 .mrow2:hover,.mrow2:focus-visible{box-shadow:inset 0 0 0 1.5px #f3dc9a}
 a.rib{display:inline-flex;align-items:flex-start;justify-content:center;text-decoration:none;box-sizing:border-box}
 @media(min-width:1100px){.mrow2{min-height:74px}.mrow2 .ic{flex-basis:54px;height:54px}.mrow2 .ic svg{width:31px;height:31px}.mrow2 b{font-size:20px}.mrow2 small{font-size:15px}}
+
+/* 01-01 님 폰 "마이 오른쪽 잘림": 책 페이지 칸이 긴 메일 주소·초대 링크 폭만큼 넓어져 화면 밖으로 나갔음 → 칸은 화면 폭까지만, 긴 글은 줄 바꿈 */
+.row>*{min-width:0}.row small,.row span,.row b{overflow-wrap:anywhere}.row>.pill,.row>.btn{flex:none}
+html{overflow-x:clip}
