@@ -238,9 +238,7 @@ if (form && art) {
     const kk = x.closest('.p8-cell').dataset.k; if ((kk === 'h' || kk === 'mi') && S.tu) return;
     step(kk, +x.dataset.s);
   });
-  /* 그림 위 고리는 이제 보여 주기만 (손가락·키보드 입력은 아래 칸) */
-  for (const z of $$('.p8-z', art)) { z.setAttribute('tabindex', '-1'); z.setAttribute('aria-hidden', 'true'); z.setAttribute('role', 'presentation'); }
-  art.classList.add('deco');
+  /* 01-01 님 "둘 다 쓰게": 그림 속 고리 돌리기(태엽)도 그대로 살림 — 고리와 아래 칸이 같은 값으로 맞물림 */
 
   read(); fix(); draw(); commit();
 }
