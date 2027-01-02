@@ -16,7 +16,7 @@
       try{w.performance.getEntriesByType('resource').forEach(function(e){if(e.responseStatus>=400)net.push(e.responseStatus+' '+e.name.replace(location.origin,''))})}catch(_){}
       if(w.performance.getEntriesByType('navigation')[0]){var n=w.performance.getEntriesByType('navigation')[0];if(n.responseStatus>=400)net.unshift('PAGE '+n.responseStatus)}
       sum.ov+=ov.length;sum.img+=bad.length;sum.net+=net.length;sum.err+=errs.length;
-      var lines=[];if(de.scrollWidth>W+1)lines.push('scrollWidth='+de.scrollWidth);ov.slice(0,8).forEach(function(x){lines.push('넘침 '+x)});bad.forEach(function(x){lines.push('그림 안 뜸 '+x)});net.forEach(function(x){lines.push('파일 '+x)});errs.slice(0,6).forEach(function(x){lines.push(x)});
+      var lines=[];if(qs.get('sec')){lines.push('전체 높이 '+de.scrollHeight+'px = 화면 '+(de.scrollHeight/w.innerHeight).toFixed(1)+'장 (화면 높이 '+w.innerHeight+')');var m=d.querySelector('main')||d.body;[].forEach.call(m.children,function(c){var r=c.getBoundingClientRect();if(r.height>40)lines.push('  '+Math.round(r.height)+'px '+sel(c)+' "'+((c.querySelector('h1,h2')||c).textContent||'').trim().replace(/\s+/g,' ').slice(0,22)+'"')})}if(de.scrollWidth>W+1)lines.push('scrollWidth='+de.scrollWidth);ov.slice(0,8).forEach(function(x){lines.push('넘침 '+x)});bad.forEach(function(x){lines.push('그림 안 뜸 '+x)});net.forEach(function(x){lines.push('파일 '+x)});errs.slice(0,6).forEach(function(x){lines.push(x)});
       res.push(url+' @'+W+'  '+(lines.length?'\n  '+lines.join('\n  '):'OK'));out.textContent=res.join('\n');f.remove();done();},wait)};
   }
   (function next(i){if(i>=pages.length){out.textContent=res.join('\n')+'\n\n끝 · 넘침 '+sum.ov+' · 그림 '+sum.img+' · 파일 '+sum.net+' · 오류 '+sum.err;return}check(pages[i],function(){next(i+1)})})(0);
