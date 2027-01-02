@@ -255,6 +255,7 @@ function render(id, r, extra) {
   if (DEEP.includes(id)) return renderDetail(id, r, extra);
   toOut(); ttsStop();
   last = id; logPut(id, r, extra);
+  out.dataset.m = id; // 01-02 화면 나누기: 신년운세 결과 아래에만 2027 카드, 오늘 운세 화면엔 오늘 결과만
   r = ezR(r);
   const ttl0 = (extra && extra.title) || NAME[id] || '';
   const next = r.next && READY.includes(r.next.menu) && r.next.menu !== id ? '<button type="button" class="sj-next" data-go="' + r.next.menu + '">' + esc(r.next.label) + ' →</button>' : '';

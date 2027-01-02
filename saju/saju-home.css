@@ -191,3 +191,36 @@
 .sv-sc{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:#FFFDF6;border:1px solid #E3D3B0}
 .sv-sc .sv-oh{--s:46px;margin:0}.sv-sc p{margin:0;font-size:15px;min-width:0}.sv-sc p small{display:block;font-size:13px;color:var(--hb-dim)}
 @media(min-width:900px){.sv-gz{--s:92px}.sv-col b{font-size:19px}.sv-col small{font-size:14px}.sv-oh{--s:48px}.sv-fv b{font-size:17px}.sv-h{font-size:22px}.sv-sc p{font-size:17px}.sv-sc .sv-oh{--s:52px}}
+/* 01-02 님 "사주첫화면이 너무길어 어지러워 적절히 다른메뉴로" (시안 draft/saju-home-split.html 그대로)
+   홈: 다이얼 → 오늘 카드 한 줄 → 메뉴 그림 판(16칸) → 광고 0 한 줄. 오늘 운세(#today): 오늘 카드·이번 달 달력·흐름 그래프.
+   2027 카드·열두 달은 신년운세 결과 아래에만. 서재 글 목록은 서재 탭에만, 약속 3줄은 뺌 */
+html:not(.sv-today) #today,html:not(.sv-today) #sfMonth,html:not(.sv-today) #sfFlow,#sfYear,.sh-readsec,.sh-trust{display:none}
+#sjOut[data-m="newyear"]:not([hidden])~#sfYear{display:block}
+html.sv-today #me,html.sv-today .sv-tline,html.sv-today .sf-menu-h,html.sv-today .sh-all,html.sv-today .adz-sj{display:none}
+html.sv-today #sjOut:not([data-m="today"]){display:none}
+#sfMonthBox .sf-h3{cursor:pointer;display:flex;align-items:center;gap:8px}
+#sfMonthBox .sf-h3::after{content:"＋ 펼치기";margin-left:auto;font-size:12px;font-weight:400;color:var(--hb-dim)}
+#sfMonthBox.open .sf-h3::after{content:"－ 접기"}
+#sfMonthBox .sf-h3~*{display:none}
+#sfMonthBox.open .sf-h3~*{display:revert}
+.sv-tline{display:flex;align-items:center;gap:12px;margin:16px 0 0;padding:10px 14px;border:1px solid var(--hb-line);border-radius:12px;background:var(--hb-bg-1);color:var(--hb-ink);text-decoration:none;box-shadow:var(--hb-ring)}
+.sv-tline .ph{flex:none;width:44px;aspect-ratio:2/3;border-radius:5px;overflow:hidden;background:#FAECD8}
+.sv-tline .ph img{display:block;width:100%;height:100%;object-fit:contain}
+.sv-tline .tx{display:flex;flex-direction:column;min-width:0;flex:1}
+.sv-tline small{font-size:12px;color:var(--hb-gold)}
+.sv-tline b{font-size:16px;line-height:1.35;word-break:keep-all}
+.sv-tline>i{font-style:normal;font-size:24px;color:var(--hb-gold)}
+.sh-all{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 0}
+.sh-all .sh-sec,.sh-all .sh-grid{display:contents}
+.sh-all .sh-sec>h2,.sh-all .sh-t span,.sh-all .sh-chips{display:none}
+.sh-all .sh-t,.sh-all .sh-dream{min-height:0;padding:10px 2px 9px;gap:5px;flex-direction:column;align-items:center;text-align:center;margin:0}
+.sh-all .sh-t i,.sh-all .sh-dream>i{width:40px;height:40px}
+.sh-all .sh-t svg,.sh-all .sh-dream svg{width:22px;height:22px}
+.sh-all .sh-t b,.sh-all .sh-dream b{font-size:13px;line-height:1.25}
+.sh-all .sh-dream>div{display:contents}
+.sh-all .sh-t em{top:3px;right:3px;font-size:9px;padding:1px 5px}
+.sf-menu-h{margin-top:22px}
+@media(min-width:720px){.sh-all{grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}.sh-all .sh-t b,.sh-all .sh-dream b{font-size:15px}.sh-all .sh-t i,.sh-all .sh-dream>i{width:52px;height:52px}.sh-all .sh-t svg,.sh-all .sh-dream svg{width:28px;height:28px}}
+@media(min-width:1100px){.sv-tline{padding:14px 20px}.sv-tline .ph{width:60px}.sv-tline b{font-size:20px}.sh-all .sh-t,.sh-all .sh-dream{padding:18px 6px 16px}.sh-all .sh-t b,.sh-all .sh-dream b{font-size:18px}}
+.sh-all .sh-dream b{font-size:0}.sh-all .sh-dream b::after{content:"꿈 풀이";font-size:13px}
+@media(min-width:720px){.sh-all .sh-dream b::after{font-size:15px}}@media(min-width:1100px){.sh-all .sh-dream b::after{font-size:18px}}

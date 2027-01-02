@@ -47,7 +47,7 @@
   /* formal=true 는 충전 화면용(정식 명칭), 아니면 달 아이콘 + 숫자만 */
   function balCard(formal) {
     var ex = DS && DS.freeExpiring ? DS.freeExpiring() : null;
-    var em = "매일 0시 1개 · 최대 5개까지 쌓임 · 리딩 전용" + (ex && DS && DS.free() > DS.FREE_PER_DAY ? " · " + ex.lastDay.slice(5).replace("-", "/") + "에 " + dn(ex.n) + "개 사라져" : "") + (DS && DS.bonus && DS.bonus() > 0 ? " · 초대 보너스 " + dn(DS.bonus()) + "개(리딩 전용·환불 불가)" : "");
+    var em = "매일 0시 1개 · 최대 5개까지 쌓임 · 리딩 전용" + (ex && DS && DS.free() > DS.FREE_PER_DAY ? " · " + ex.lastDay.slice(5).replace("-", "/") + "에 " + dn(ex.n) + "개 사라져" : "") + (DS && DS.bonus && DS.bonus() > 0 ? " · 보너스 " + dn(DS.bonus()) + "개(초대·출석 선물, 리딩 전용·환불 불가)" : "");
     return '<div class="bal"><div><span>' + (formal ? "유료 달파편" : moonSvg(0.32, MCOL[0], 14) + " 보유") + '</span><b>' + dn(paidDal()) + '<small>개</small></b></div><div><span>' + (formal ? "무료 달파편" : moonSvg(0.32, MCOL[0], 14) + " 무료") + '</span><b>' + dn(freeDal()) + '<small>개</small></b><em>' + em + '</em></div></div>';
   }
 
@@ -65,7 +65,7 @@
     var days = A.last7(), st = A.streak(), S = A.STREAK, WD = "일월화수목금토";
     return xcard("old att7", '<div class="att-h"><b>출석 도장</b><small>' + (st >= S.DAYS ? S.DAYS + "일 연속 출석했어" : "연속 " + st + "일째") + '</small></div>' +
       '<ol class="att-row">' + days.map(function (x) { var d = new Date(x.d + "T00:00:00Z"); return '<li class="' + (x.on ? "on" : "") + (x.today ? " now" : "") + '"><i aria-hidden="true">' + (x.on ? moonSvg(0.32, MCOL[0], 22) : "") + '</i><small>' + (x.today ? "오늘" : WD[d.getUTCDay()]) + '</small><span class="att-sr">' + x.d + (x.on ? " 출석" : " 빈 날") + '</span></li>'; }).join("") + '</ol>' +
-      '<p class="att-n">무료 달파편은 매일 0시 1개씩 쌓여(최대 5개). 도장은 들어온 날에 찍혀. ' + S.DAYS + '일 연속으로 오면 보너스 달파편 ' + S.BONUS + '개를 줘(리딩 전용 · 환불 안 됨). 기프티콘 교환은 열릴 예정이야.</p>');
+      '<p class="att-n">무료 달파편은 매일 0시 1개씩 쌓여(최대 5개). 도장은 들어온 날에 찍혀. ' + S.DAYS + '일 연속으로 오면 보너스 달파편 ' + S.BONUS + '개를 줘(리딩 전용 · 환불 안 됨).</p>');
   }
   /* 12-30 님 벤치마크 지시서 6번: 광고 없음 한 줄 */
   /* 12-30 님 벤치마크 지시서 2번: 운세 랭킹 — 서버 전까지 내 기기 기록만 셈(다른 사람 데이터 없음, 비교 랭킹은 준비 중) */
@@ -223,7 +223,9 @@
       '<div class="seals">' + seal("random", "랜덤") + seal("rotate", "로테이션") + '</div>' +
       '<p class="pgn">' + (m === "pick" ? "봉인을 찍으면 여러 덱을 골라 돌릴 수 있어" : "다음 장에서 넣을 덱에 봉인을 찍어 · 2개 이상") + '</p>';
     /* II. 덱 */
-    var p2 = head2("덱", "수집 " + L.length + " / " + L.length) + '<div class="mounts">' + L.map(function (d) {
+    var p2 = head2("덱", "수집 " + L.filter(function (d) { return D.owned(d.id); }).length + " / " + L.length) + '<div class="mounts">' + L.map(function (d) {
+      /* 01-02 님 "2는 잠가": 안 산 유료 덱은 잠긴 그림자 → 누르면 상점 */
+      if (!D.owned(d.id)) return '<div class="mt2 lock"><a class="mnt" href="#deco" aria-label="' + esc(d.name) + ' 아직 없음, 상점에서 보기"><span class="ph"><img src="' + bk(d.id) + '" alt="" width="320" height="480" decoding="async"></span>' + (d.isNew ? '<em class="new">NEW</em>' : "") + '<u class="lk">' + svg("lock") + '</u></a><b>' + esc(d.name) + '</b><a class="peek" href="/deck-' + d.id + '.html" aria-label="' + esc(d.name) + ' 78장 펼쳐보기">78장</a></div>';
       var inP = P.indexOf(d.id) >= 0, on = m === "pick" ? cur === d.id : inP, nx = m !== "pick" && cur === d.id;
       return '<div class="mt2' + (on ? " on" : "") + (m !== "pick" && !inP ? " off" : "") + '"><button type="button" class="mnt" data-eq="' + d.id + '" aria-pressed="' + on + '" aria-label="' + esc(d.name) + (m === "pick" ? " 장착" : inP ? " 묶음에서 빼기" : " 묶음에 넣기") + '"><span class="ph"><img src="' + bk(d.id) + '" alt="" width="320" height="480" decoding="async"></span>' +
         (nx ? '<em>다음</em>' : m === "pick" && on ? '<em>장착</em>' : d.isNew ? '<em class="new">NEW</em>' : "") + (m !== "pick" && inP ? '<u>✓</u>' : "") + '</button><b>' + esc(d.name) + '</b><a class="peek" href="/deck-' + d.id + '.html" aria-label="' + esc(d.name) + ' 78장 펼쳐보기">78장</a></div>';
@@ -453,7 +455,7 @@
       function seg(key, val, opts) { return '<div class="seg" data-key="' + key + '">' + opts.map(function (o) { return '<button data-v="' + o[0] + '" class="' + (o[0] === val ? "on" : "") + '">' + o[1] + '</button>'; }).join("") + '</div>'; }
       return head("SETTINGS", "나만의 밤 맞추기") +
         '<div class="card"><div class="switch"><span>배경음</span>' + seg("mtBgm", bgm ? "on" : "off", [["on", "켜기"], ["off", "끄기"]]) + '</div>' +
-        '<div class="switch"><span>덱</span>' + seg("mtDeck", deck, window.HB_DECKS ? HB_DECKS.list.map(function (d) { return [d.id, d.name]; }) : []) + '</div>' +
+        '<div class="switch"><span>덱</span>' + seg("mtDeck", deck, window.HB_DECKS ? HB_DECKS.list.filter(function (d) { return HB_DECKS.owned(d.id); }).map(function (d) { return [d.id, d.name]; }) : []) + '</div>' +
         '<div class="switch"><span>카드팩 연출</span>' + seg("mtPack", pack, [["classic", "클래식"], ["fancy", "화려"]]) + '</div></div>' +
         '<div class="card"><div class="row"><span>계정</span>' + (u ? '<button class="pill" data-act="logout">로그아웃</button>' : '<button class="pill on" data-act="login">로그인</button>') + '</div>' +
         '<div class="row"><span>로그인 방식</span><small>' + (MTAuth.isLive() ? "Firebase" : "시험 로그인") + '</small></div>' +
@@ -572,8 +574,9 @@
     var t = e.target.closest("button,a"); if (!t) return;
     if (window.HBPush && HBPush.handle(t, toast, render)) return;
     if ((t.dataset.bk || t.dataset.bkd) && t.closest(".book")) { var bkE = t.closest(".book"), wd = matchMedia("(min-width:900px)").matches, cp = +bkE.dataset.p; bookGo(bkE, t.dataset.bk ? +t.dataset.bk : cp + (+t.dataset.bkd) * (wd ? 2 : 1), t.dataset.bk ? 0 : +t.dataset.bkd); return; }
+    if (t.dataset.eq && window.HB_DECKS && !HB_DECKS.owned(t.dataset.eq)) { toast("상점에서 들이면 장착할 수 있어"); return; }
     if (t.dataset.eq && window.HB_DECKS) { var nm = (HB_DECKS.by[t.dataset.eq] || {}).name; if (HB_DECKS.mode() === "pick") { HB_DECKS.choose(t.dataset.eq); render(); toast(nm + " 장착했어"); } else { var was = HB_DECKS.pool().indexOf(t.dataset.eq) >= 0; if (HB_DECKS.togglePool(t.dataset.eq)) { render(); toast(nm + (was ? " 뺐어" : " 넣었어")); } else toast("2개 이상은 켜 둬야 해"); } return; }
-    if (t.dataset.eqm && window.HB_DECKS) { var wm = HB_DECKS.mode(); HB_DECKS.setMode(t.dataset.eqm); render(); toast(wm === t.dataset.eqm ? (HB_DECKS.by[HB_DECKS.current()] || {}).name + " 하나로 장착했어" : t.dataset.eqm === "random" ? "랜덤 · 불 켜진 덱 중 무작위" : "로테이션 · 불 켜진 덱 차례대로"); return; }
+    if (t.dataset.eqm && window.HB_DECKS) { var wm = HB_DECKS.mode(); if (HB_DECKS.setMode(t.dataset.eqm) === false) { toast("덱이 2개 이상 있어야 돌릴 수 있어"); return; } render(); toast(wm === t.dataset.eqm ? (HB_DECKS.by[HB_DECKS.current()] || {}).name + " 하나로 장착했어" : t.dataset.eqm === "random" ? "랜덤 · 불 켜진 덱 중 무작위" : "로테이션 · 불 켜진 덱 차례대로"); return; }
     if (t.dataset.close != null || e.target === sheet) { sheet.hidden = true; return; }
     if (t.dataset.kind) { shopKind = t.dataset.kind; render(); return; }
     if (t.dataset.buy) { buyClick(t.dataset.buy); return; }
@@ -587,7 +590,7 @@
       toast("관리자: 바꿨어"); render(); return;
     }
     if (t.dataset.act === "invcopy") {
-      var lk = t.dataset.link, sh = { title: "한밤타로", text: "한밤타로에서 오늘의 카드 뽑아 봐. 이 링크로 가입하면 달파편 10개를 받아.", url: lk };
+      var lk = t.dataset.link, sh = { title: "한밤타로", text: "한밤타로에서 오늘의 카드 뽑아 봐. 이 링크로 가입하면 보너스 달파편 10개를 받아.", url: lk };
       if (window.HBShare) window.HBShare({ title: sh.title, text: sh.text, url: lk, button: "한밤타로 가기" });
       else if (navigator.share) navigator.share(sh).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(lk).then(function () { toast("링크를 복사했어"); }, function () { toast("링크를 길게 눌러 복사해 줘"); });

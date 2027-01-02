@@ -22,7 +22,9 @@
   function hasFirebase() { var f = CFG.firebase || {}; return !!(f.apiKey && f.projectId && f.appId); }
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  function emit() { listeners.forEach(function (cb) { try { cb(state.user); } catch (e) {} }); }
+  function emit() { listeners.forEach(function (cb) { try { cb(state.user); } catch (e) {} }); syncDecks(); }
+  /* 01-02 님 "안 산 유료 덱은 잠가": 로그인 상태가 바뀔 때마다 보유 덱을 decks.js(mtOwnDecks)에 알려 줌. 로그아웃이면 기본 덱만 */
+  function syncDecks() { if (!window.HB_DECKS || !HB_DECKS.setOwned) return; if (!state.user) { HB_DECKS.setOwned([]); return; } if (window.MTAuth && MTAuth.entitlements) MTAuth.entitlements().catch(function () {}); }
   function loadScript(src) {
     return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
   }
@@ -178,14 +180,14 @@
       var empty = { credits: 0, decks: [], frames: [], backs: [] };
       if (!state.user) return Promise.resolve(empty);
       var t = lsGet("mt.ent.test." + state.user.uid, empty);
-      if (!state.live) return Promise.resolve(t);
+      if (!state.live) { try { if (window.HB_DECKS && HB_DECKS.setOwned) HB_DECKS.setOwned(t.decks); } catch (_) {} return Promise.resolve(t); }
       return dbReady().then(function (db) { return db.collection("entitlements").doc(state.user.uid).get(); })
         .then(function (d) { return d.exists ? d.data() : {}; }, function () { return {}; })
         .then(function (v) {
           /* 승인 서버가 생기기 전 토스 테스트 결제분은 이 기기 '시험' 이용권으로 더해서 보여 줌 */
           var u = function (a, b) { var o = (a || []).slice(); (b || []).forEach(function (x) { if (o.indexOf(x) < 0) o.push(x); }); return o; };
           return { credits: (v.credits || 0) + (t.credits || 0), dal: (v.dal || 0) + (t.dal || 0), decks: u(v.decks, t.decks), frames: u(v.frames, t.frames), backs: u(v.backs, t.backs) };
-        });
+        }).then(function (r) { try { if (window.HB_DECKS && HB_DECKS.setOwned) HB_DECKS.setOwned(r.decks); } catch (_) {} return r; });
     },
     /* 시험 모드 전용: 승인 서버 없이 이 기기에만 이용권을 붙임 (실서비스에서는 호출 안 됨) */
     grantTest: function (item, orderId) {

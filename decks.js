@@ -25,26 +25,31 @@
   function g(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function s(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   var NEW = L[0].id, DEF = (L.filter(function (d) { return d.base; })[0] || L[0]).id, ids = L.map(function (d) { return d.id; });
+  /* 01-02 님 "2는 잠가": 안 산 유료 덱은 뽑기·장착에 못 씀 (덱 페이지 구경은 그대로). 보유 목록은 auth.js 가 이용권을 읽을 때마다 mtOwnDecks 에 적어 둠 */
+  function mine() { var a = []; try { a = JSON.parse(g("mtOwnDecks") || "[]") || []; } catch (e) { a = []; } return a; }
+  function owned(id) { return id === DEF || (!!by[id] && mine().indexOf(id) >= 0); }
   /* 12-27 님 "카드장착은 내메뉴에서 선택한거 랜덤 /로테이션": 장착 방식 3가지
      pick = 고른 덱 하나 / random = 뽑을 때마다 무작위(바로 전과 다른 덱) / rotate = 뽑을 때마다 목록 순서대로 다음 덱
      random·rotate 는 다음에 쓸 덱을 mtDeckNow 에 미리 정해 둬서, 위쪽 장착 카드와 실제 뽑기가 항상 같음 */
   function mode() { var m = g("mtDeckMode"); return m === "random" || m === "rotate" ? m : "pick"; }
   /* 12-27 님 "랜덤이나 로테이션 선택하면 복수 선택 가능": 고른 덱 묶음(pool, 2개 이상) 안에서만 랜덤·로테이션 */
-  function pool() { var p = (g("mtDeckPool") || "").split(",").filter(function (x) { return by[x]; }); p = ids.filter(function (x) { return p.indexOf(x) >= 0; }); return p.length >= 2 ? p : ids.slice(); }
+  function pool() { var own = ids.filter(owned), p = (g("mtDeckPool") || "").split(",").filter(function (x) { return by[x] && owned(x); }); p = own.filter(function (x) { return p.indexOf(x) >= 0; }); return p.length >= 2 ? p : own; }
   function rnd(not) { var p = pool(); if (p.length < 2) return p[0]; var x; do { x = p[Math.floor(Math.random() * p.length)]; } while (x === not); return x; }
   function nextOf(id) { var p = pool(), i = p.indexOf(id); if (i < 0) { var j = ids.indexOf(id); for (var k = 1; k <= ids.length; k++) { var c = ids[(j + k) % ids.length]; if (p.indexOf(c) >= 0) return c; } return p[0]; } return p[(i + 1) % p.length]; }
   function ping() { try { dispatchEvent(new Event("hb:deck")); } catch (e) {} }
   window.HB_DECKS = {
-    list: L, by: by, newest: NEW, base: DEF, mode: mode, pool: pool,
+    list: L, by: by, newest: NEW, base: DEF, mode: mode, pool: pool, owned: owned,
+    setOwned: function (arr) { var v = JSON.stringify((arr || []).filter(function (x) { return by[x]; })); if (g("mtOwnDecks") === v) return; s("mtOwnDecks", v); ping(); },
     /* 지금 쓸 덱. 직접 고른 덱(mtDeckPick) 없으면 기본 덱(황금 달밤) */
     current: function () {
-      if (mode() === "pick") { var k = g("mtDeck"); return g("mtDeckPick") === "1" && by[k] ? k : DEF; }
+      if (mode() === "pick" || pool().length < 2) { var k = g("mtDeck"); return g("mtDeckPick") === "1" && owned(k) ? k : DEF; }
       var n = g("mtDeckNow"), p = pool(); return p.indexOf(n) >= 0 ? n : p[0];
     },
-    choose: function (id) { if (!by[id]) return; s("mtDeck", id); s("mtDeckPick", "1"); s("mtDeckMode", "pick"); s("mtDeckSeen", NEW); ping(); },
+    choose: function (id) { if (!owned(id)) return false; s("mtDeck", id); s("mtDeckPick", "1"); s("mtDeckMode", "pick"); s("mtDeckSeen", NEW); ping(); return true; },
     /* 같은 방식을 다시 누르면 끄고(지금 덱 하나로), 다른 방식을 누르면 그 방식으로 */
     setMode: function (m) {
-      if (m !== "random" && m !== "rotate") return;
+      if (m !== "random" && m !== "rotate") return false;
+      if (mode() !== m && ids.filter(owned).length < 2) return false; /* 01-02 보유 덱이 2개 이상일 때만 랜덤·로테이션 */
       var cur = this.current();
       if (mode() === m) { this.choose(cur); return; }
       s("mtDeckMode", m); s("mtDeckSeen", NEW); if (!g("mtDeckPool")) s("mtDeckPool", ids.join(","));
@@ -52,7 +57,7 @@
     },
     /* 묶음에 넣기/빼기. 2개보다 적어지면 안 뺌(false) */
     togglePool: function (id) {
-      if (!by[id]) return false; var p = pool(), i = p.indexOf(id);
+      if (!owned(id)) return false; var p = pool(), i = p.indexOf(id);
       if (i >= 0) { if (p.length <= 2) return false; p.splice(i, 1); } else p.push(id);
       s("mtDeckPool", ids.filter(function (x) { return p.indexOf(x) >= 0; }).join(","));
       var n = g("mtDeckNow"); if (pool().indexOf(n) < 0) s("mtDeckNow", mode() === "random" ? rnd(null) : nextOf(n));
@@ -63,7 +68,7 @@
       var m = mode(), fresh = g("mtDeckSeen") !== NEW; if (m === "pick" && !fresh) return;
       s("mtDeckSeen", NEW);
       if (m === "pick") { ping(); return; }
-      if (fresh) { var p = pool(); if (p.indexOf(NEW) < 0) { p.push(NEW); s("mtDeckPool", ids.filter(function (x) { return p.indexOf(x) >= 0; }).join(",")); } }
+      if (fresh && owned(NEW)) { var p = pool(); if (p.indexOf(NEW) < 0) { p.push(NEW); s("mtDeckPool", ids.filter(function (x) { return p.indexOf(x) >= 0; }).join(",")); } }
       s("mtDeckNow", m === "rotate" ? nextOf(id) : rnd(id)); ping();
     }
   };
