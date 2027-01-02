@@ -445,3 +445,5 @@ html{overflow-x:clip}
 
 /* 01-02 결제 버튼 위 청약철회 고지 (상점 = 신식) */
 .law1{margin:12px 2px 10px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(243,220,154,.28);font-size:13px;line-height:1.55;color:var(--hb-dim,#d3c9e1);word-break:keep-all}
+/* 01-02 P1 결제 준비 중: 달 충전 줄의 가격 글자 */
+.tier .tp{margin-left:auto;font-weight:700;font-size:14px;color:var(--hb-dim,#bbb);white-space:nowrap}.tier .tp+.btn{margin-left:6px}

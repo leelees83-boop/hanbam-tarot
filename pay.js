@@ -23,6 +23,8 @@
     won: won,
     isTest: function () { return (CFG.toss || {}).mode !== "live"; },
     hasServer: function () { return !!CFG.confirmUrl; },
+    /* 01-02 님 지시 P1: 정식 결제(실결제 모드 + 승인 서버 + 달파편 서버)가 다 준비돼야 구매 버튼이 열림. 그 전엔 '준비 중' */
+    open: function () { return (CFG.toss || {}).mode === "live" && !!CFG.confirmUrl && !!CFG.dalApi; },
 
     /* 주문 만들기 — 실서비스에서는 서버가 주문을 만들고 금액을 고정하는 게 맞아(지금은 기기에 임시 저장, 승인 서버가 다시 대조) */
     createOrder: function (itemId) {

@@ -317,6 +317,9 @@
   function head(kick, title, sub) { return '<p class="kick">' + kick + '</p><h1>' + title + '</h1>' + (sub ? '<p class="sub">' + sub + '</p>' : ""); }
 
   /* 01-02 님 작업지시서: 결제·잠금 해제 버튼 바로 위 한 줄 고지 (문구는 /free.js 한 곳에서) */
+  /* 01-02 님 지시 P1: 정식 결제를 열기 전엔 구매 버튼을 '준비 중'으로 잠금 (MTPay.open) */
+  function payOpen() { return !!(window.MTPay && MTPay.open && MTPay.open()); }
+  function soonBtn(cls) { return '<button class="btn ' + cls + '" type="button" disabled aria-disabled="true">준비 중</button>'; }
   function lawLine() { var t = (window.HB_FREE && HB_FREE.notice) || "디지털 콘텐츠 특성상 열람·이용이 시작되면 청약철회가 제한됩니다. 미리보기와 동일한 구성으로 제공됩니다."; return '<p class="law1">' + esc(t) + '</p>'; }
   var pages = {
     dal: function () {
@@ -324,7 +327,7 @@
       return xcard("new", head("MOON", "달빛 채우기", "달파편 1개 = 100원 (부가세 포함). 한 장 타로 0.3개(30원) · 세 장 리딩 1개(100원) · 일곱 장 리딩 5개(500원).") + balCard(true) +
         '<p class="note" style="margin:10px 0 0">모든 리딩은 무료 달파편부터 먼저 빠지고, 모자란 만큼 유료 달파편에서 빠져. 무료 달파편은 매일 0시에 1개씩 들어오고(1개로 한 장 타로 하루 세 번 · 잔돈 0.1개) 5일까지만 쌓여(최대 5개), 그보다 오래된 것부터 사라지고, 유료로 바꿀 수 없어. 상점에서 덱·꾸미기를 살 때는 유료 달파편만 쓰고, 무료 달파편은 리딩 전용이야.</p>') +
         lawLine() + '<div class="tiers">' + tiers.map(function (x) {
-          return '<div class="tier">' + (x.badge ? '<span class="bd">' + esc(x.badge) + '</span>' : "") + moonSvg(1, MCOL[2], 30) + '<div class="tn"><b>' + x.grant.dal + '개</b><small>' + esc(x.desc) + '</small></div><button class="btn sm" data-buy="' + x.id + '">' + MTPay.won(x.price) + '</button></div>';
+          return '<div class="tier">' + (x.badge ? '<span class="bd">' + esc(x.badge) + '</span>' : "") + moonSvg(1, MCOL[2], 30) + '<div class="tn"><b>' + x.grant.dal + '개</b><small>' + esc(x.desc) + '</small></div>' + (payOpen() ? '<button class="btn sm" data-buy="' + x.id + '">' + MTPay.won(x.price) + '</button>' : '<span class="tp">' + MTPay.won(x.price) + '</span>' + soonBtn("sm")) + '</div>';
         }).join("") + '</div>' + passCard() +
         xcard("new fn", '<p class="fine">' + DAL_NOTE + '</p>' +
         '<p class="fine">유료 달파편으로 리딩을 1회라도 펼친 사용분은 청약철회가 안 돼. 미사용 유료 달파편의 유효기간과 부분환불 기준은 <a href="/terms.html#dal">이용약관</a>에 있어.</p>');
@@ -361,7 +364,7 @@
         lawLine() + '<div class="grid">' + items.map(function (x) {
           var own = owned(x), useDal = x.dalPrice != null;
           return '<div class="it">' + (x.badge ? '<span class="bd">' + esc(x.badge) + '</span>' : "") + (x.img && x.under ? '<span style="position:relative;display:block;width:100%;aspect-ratio:2/3;border-radius:10px;background:#2a1750;overflow:hidden;margin-bottom:4px"><img src="' + x.under + '" alt="" loading="lazy" style="position:absolute;left:5%;top:4%;width:90%;height:92%;object-fit:cover;border-radius:4px"><img src="' + x.img + '" alt="' + esc(x.name) + '" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%"></span>' : x.soon && !x.img ? '<span class="soon-cv" aria-hidden="true"><i></i><b>' + esc(x.cvk || x.name.replace(/ 덱$/, "")) + '</b><small>' + esc(x.cve || "") + '</small></span>' : x.img ? '<img class="thumb" src="' + x.img + '" alt="' + esc(x.name) + '" width="640" height="960" style="width:100%;height:auto;aspect-ratio:2/3;object-fit:cover" loading="lazy">' : "") + '<span class="k">' + MT_CATALOG.kinds[x.kind] + '</span><span class="n">' + esc(x.name) + '</span><span class="d">' + esc(x.desc) + '</span><span class="p">' + (x.base ? '기본 제공' : useDal ? dn(x.dalPrice) + ' 달파편' : MTPay.won(x.price)) + '</span>' + (x.view ? '<a class="d" href="' + x.view + '" style="text-decoration:underline">카드 전체 보기</a>' : "") +
-            (own ? '<span class="own">' + (x.base ? '기본 덱 · 보유 중' : '보유 중') + '</span>' : x.soon ? '<button class="btn buy" type="button" disabled aria-disabled="true">곧 출시</button>' : useDal
+            (own ? '<span class="own">' + (x.base ? '기본 덱 · 보유 중' : '보유 중') + '</span>' : x.soon ? '<button class="btn buy" type="button" disabled aria-disabled="true">곧 출시</button>' : !payOpen() ? soonBtn("buy") : useDal
               ? '<button class="btn buy" data-buy="' + x.id + '"' + (confirmDal === x.id ? ' data-confirm="1"' : '') + '>' + (confirmDal === x.id ? '유료 ' + dn(x.dalPrice) + '개 내고 얻기' : '유료 달파편으로 얻기') + '</button>'
               : '<button class="btn buy" data-buy="' + x.id + '">' + (x.kind === "dal" ? "달 채우기" : "구매") + '</button>') + '</div>';
         }).join("") + '</div>' +
@@ -448,7 +451,7 @@
         '<div class="switch"><span>카드팩 연출</span>' + seg("mtPack", pack, [["classic", "클래식"], ["fancy", "화려"]]) + '</div></div>' +
         '<div class="card"><div class="row"><span>계정</span>' + (u ? '<button class="pill" data-act="logout">로그아웃</button>' : '<button class="pill on" data-act="login">로그인</button>') + '</div>' +
         '<div class="row"><span>로그인 방식</span><small>' + (MTAuth.isLive() ? "Firebase" : "시험 로그인") + '</small></div>' +
-        '<div class="row"><span>결제 모드</span><small>' + (MTPay.isTest() ? "토스 테스트" : "실결제") + (MTPay.hasServer() ? " · 승인 서버 연결" : " · 승인 서버 없음") + '</small></div></div>' +
+        '<div class="row"><span>결제 모드</span><small>' + (payOpen() ? "정식 결제" : "정식 결제 준비 중") + '</small></div></div>' +
         (window.HBPush ? HBPush.card() : "") + /* 12-30 아침 7시 푸시 (push.js) — 벤치 8번 알림 칸을 이걸로 바꿈 */
         '<p class="note">앱처럼 쓰려면: 휴대폰 브라우저 메뉴에서 "홈 화면에 추가".</p>';
     },
@@ -530,7 +533,7 @@
   /* 달파편으로 얻는 꾸미기(테두리·카드 뒷면): 두 번 눌러 확인(1차 '달파편으로 얻기' → 2차 'N개 내고 얻기') → 달파편 차감 → 이용권 붙임.
      화면 결제(checkout)는 거치지 않고 달파편 지갑에서 바로 빠져. 로그인 전에는 이용권을 붙일 계정이 없어 먼저 로그인 받음 */
   function buyClick(id) {
-    var it = MT_CATALOG.get(id); if (!it) return; if (it.soon) { toast(it.name + "은 곧 열려"); return; }
+    var it = MT_CATALOG.get(id); if (!it) return; if (!payOpen()) { toast("정식 결제를 준비하고 있어"); return; } if (it.soon) { toast(it.name + "은 곧 열려"); return; }
     if (it.dalPrice == null) { if (!MTAuth.user()) openLogin(id); else location.href = "checkout.html?item=" + encodeURIComponent(id); return; }
     if (owned(it)) { toast("이미 보유 중이야"); return; }
     if (!MTAuth.user()) { confirmDal = null; openLogin(id); return; }
@@ -614,7 +617,6 @@
     var seg = t.closest(".seg"); if (seg && t.dataset.v) { if (seg.dataset.key === "mtDeck" && window.HB_DECKS) HB_DECKS.choose(t.dataset.v); else lsSet(seg.dataset.key, t.dataset.v); render(); toast("저장했어"); }
   });
   sheet.addEventListener("click", function (e) { if (e.target === sheet) sheet.hidden = true; });
-  if (!MTPay.isTest()) $("#testBar").hidden = true;
   addEventListener("hashchange", render);
   MTAuth.onChange(function () { refresh(); });
   addEventListener("mt:dal-sync", function () { render(); });

@@ -12,10 +12,10 @@
 <link rel="stylesheet" href="m.css?v=33">
 <script>/* 휴대폰에서만 웹앱(설치) — PC 크롬 주소창의 설치 아이콘을 없애려고 manifest 는 휴대폰에서만 붙인다 (2026-12-26 대표님) */(function(){var p=false;try{p=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(matchMedia("(pointer: coarse)").matches&&matchMedia("(hover: none)").matches)}catch(e){}if(p&&!document.querySelector('link[rel="manifest"]')){var l=document.createElement("link");l.rel="manifest";l.href="/manifest.webmanifest";document.head.appendChild(l)}})();</script>
 <style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%}@supports (overflow:clip){html{overflow-x:hidden}html body{overflow-x:clip!important}}</style>
+<style>.law mark{background:rgba(243,220,154,.22);color:inherit;border-bottom:1px dashed #f3dc9a;padding:0 2px}</style>
 </head>
 <body>
 <header class="top"><div class="in"><a class="brand" href="menu.html#shop"><img class="logo" src="/assets/brand/logo.webp" alt="한밤타로" width="570" height="180"></a><a class="ic" href="menu.html#shop" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 5l14 14M19 5 5 19"/></svg></a></div></header>
-<div class="test" id="testBar">토스 테스트 모드야. 실제 돈이 안 나가.</div>
 <main>
 <p class="kick">CHECKOUT</p><h1>결제</h1>
 <div class="card" id="sum"><p class="note">불러오는 중…</p></div>
@@ -23,6 +23,13 @@
 <div id="agreement"></div>
 <div id="dalNote" hidden><label class="chk"><input type="checkbox" id="dalOk"> <span>안 쓴 유료 달파편은 결제 후 7일 안에 전액 환불돼. 리딩에 쓴 분은 청약철회가 안 되고, 7일이 지나면 안 쓴 분을 10% 빼고 환불해. 무료·보너스 달파편은 환불 제외야. 자세한 건 <a href="/terms.html#refund">이용약관</a>에 있어. 확인했어.</span></label><p class="fine">달은 리딩에 소모한 달파편 기준으로 영구 누적되며, 무료 지급 달파편은 유료분의 절반으로 계산됩니다. 결제 취소·환불 시 해당 수량만큼 누적치에서 차감됩니다.</p></div>
 <p class="note" style="margin:14px 0 0;font-size:13px;line-height:1.55">디지털 콘텐츠 특성상 열람·이용이 시작되면 청약철회가 제한됩니다. 미리보기와 동일한 구성으로 제공됩니다.</p>
+<div class="card law" id="law" style="margin-top:12px;font-size:13px;line-height:1.6">
+ <p style="margin:0 0 6px"><b>상품 · 가격 · 공급 시기</b><br><span id="lawItem">-</span><br>결제가 승인되면 바로 계정에 지급돼(덱은 바로 열람, 달파편은 바로 충전).</p>
+ <p style="margin:0 0 6px"><b>청약철회</b><br>리딩에 쓴 달파편과 열람을 시작한 덱은 청약철회가 안 돼. 안 쓴 유료 달파편 기준은 <a href="/terms.html#refund">이용약관</a>에 있어. 원화 결제 덱의 청약철회·환불 기준: <mark>[정식 결제 오픈 전 확정]</mark></p>
+ <p style="margin:0 0 6px"><b>먼저 무료로 써 보기</b><br>오늘의 한 장은 날마다 무료이고, 덱은 상점·도감에서 3장을 미리 볼 수 있어. 미리보기와 같은 구성으로 열려.</p>
+ <p style="margin:0 0 6px"><b>미성년자</b><br>미성년자가 법정대리인의 동의 없이 결제하면 본인이나 법정대리인이 계약을 취소할 수 있어.</p>
+ <p style="margin:0"><b>판매자</b><br><mark>[상호]</mark> · <mark>[대표자]</mark> · <mark>[사업자등록번호]</mark> · <mark>[통신판매업 신고번호]</mark> · <mark>[주소]</mark> · <mark>[문의 이메일]</mark></p>
+</div>
 <button class="btn" id="pay" disabled style="margin-top:12px">결제하기</button>
 <p class="note" id="msg" style="margin-top:10px"></p>
 </main>
@@ -31,15 +38,17 @@
 <script src="catalog.js?v=34"></script>
 <script src="/store.js?v=5"></script>
 <script src="auth.js?v=11"></script>
-<script src="pay.js?v=5"></script>
+<script src="pay.js?v=6"></script>
 <script>
 (function(){
 var mounted=false,q=new URLSearchParams(location.search),item=MT_CATALOG.get(q.get("item")),msg=document.getElementById("msg"),btn=document.getElementById("pay");
-if(!MTPay.isTest())document.getElementById("testBar").hidden=true;
 function say(t){msg.textContent=t}
 if(!item){document.getElementById("sum").innerHTML='<p>없는 상품이야. <a href="menu.html#shop">상점으로</a></p>';return}
 /* 테두리·카드 뒷면은 달파편 결제라 여기(원화 결제)로 들어오면 안 됨: 상점으로 돌려보냄 */
 if(item.dalPrice!=null||item.soon){location.replace("menu.html#shop");return}
+document.getElementById("lawItem").textContent=item.name+" · "+MTPay.won(item.price)+" (부가세 포함)";
+/* 01-02 님 지시 P1: 정식 결제 전엔 결제창을 띄우지 않음 */
+if(!MTPay.open()){document.getElementById("sum").innerHTML='<div class="row"><div><b>'+item.name+'</b><br><small>정식 결제를 준비하고 있어</small></div><b>'+MTPay.won(item.price)+'</b></div>';btn.textContent="준비 중";return}
 MTAuth.ready.then(function(){
  if(!MTAuth.user()){location.replace("menu.html?login=1#shop");return}
  var o=MTPay.createOrder(item.id);
