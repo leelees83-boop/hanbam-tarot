@@ -45,27 +45,27 @@ if (form && art) {
     form.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
-  /* ── 태엽 소리 (묵직하게) + 진동 ──
-     자동 시계 용두를 감는 "따라라락": 낮은 금속 울림 + 짧은 몸통 울림을 잘게 4번.
-     첫 터치 때 소리판을 한 번만 만들고, 숫자가 바뀌는 그 순간 지금 시각으로 울림. 38ms 안에 또 오면 버림. */
+  /* ── 태엽 소리 + 진동 ──
+     01-02 님 "태엽 소리가 거북해, 작은 딸깍딸깍 기분 좋은 소리로": 묵직한 금속 따라라락(낮은 웅 소리·잡음) → 작고 맑은 딸깍.
+     한 칸 = 딸(살짝) + 깍(또렷) 두 번 톡. 도는 느낌·타이밍은 그대로(숫자가 바뀌는 그 순간 울림, 38ms 안에 또 오면 버림).
+     첫 터치 때 소리판을 한 번만 만들어 둠. */
   let ac = null, buf = null, sndOn = true, lastSnd = 0, lastVib = 0;
   try { if (localStorage.getItem('mtBgm') === 'off') sndOn = false; } catch (_) { /* 없음 */ }
   const sb = $('#p8Snd');
   const setSnd = (v) => { sndOn = v; if (sb) { sb.setAttribute('aria-pressed', String(v)); sb.textContent = v ? '태엽 소리 켬' : '태엽 소리 끔'; } };
   setSnd(sndOn);
   function makeRatchet(ctx) {
-    const sr = ctx.sampleRate, len = Math.round(sr * 0.07), b = ctx.createBuffer(1, len, sr), d = b.getChannelData(0);
-    const hits = [[0, 0.6], [0.013, 0.48], [0.025, 0.52], [0.038, 0.9]];
-    const modes = [[1180, 1], [1890, 0.62], [2960, 0.34], [4400, 0.14]];
-    let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+    const sr = ctx.sampleRate, len = Math.round(sr * 0.045), b = ctx.createBuffer(1, len, sr), d = b.getChannelData(0);
+    const hits = [[0, 0.45], [0.012, 1]]; // 딸 · 깍
+    const modes = [[2350, 1], [3520, 0.28], [1560, 0.22]]; // 맑은 나무·유리 딸깍 (낮은 웅 소리 없음)
+    let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
     for (const [t0, amp] of hits) {
       const i0 = Math.round(t0 * sr);
       for (let i = 0; i < len - i0; i++) {
-        const t = i / sr, env = Math.exp(-t / 0.0034);
+        const t = i / sr, env = Math.exp(-t / 0.0028);
         let v = 0; for (const [f, a] of modes) v += a * Math.sin(2 * Math.PI * f * t);
-        v = v * env * 0.55
-          + Math.sin(2 * Math.PI * 165 * t) * Math.exp(-t / 0.007) * 0.75 // 몸통 울림
-          + rnd() * Math.exp(-t / 0.0005) * 0.35; // 딸깍 끝
+        v = v * env * (1 - Math.exp(-t / 0.00012)) // 시작을 살짝 둥글게 → 찌르는 소리 없음
+          + rnd() * Math.exp(-t / 0.00022) * 0.12; // 아주 작은 톡
         d[i0 + i] += v * amp;
       }
     }
@@ -80,13 +80,13 @@ if (form && art) {
   if (sb) sb.addEventListener('click', () => { unlock(); setSnd(!sndOn); });
   document.addEventListener('touchstart', unlock, { passive: true, once: true });
   document.addEventListener('pointerdown', unlock, { passive: true, once: true });
-  const RATE = { y: 0.94, mo: 0.88, d: 1, h: 0.84, mi: 1.06 };
+  const RATE = { y: 0.97, mo: 0.94, d: 1, h: 0.92, mi: 1.04 };
   function tick(k) {
     const now = performance.now();
     if (sndOn && ac && buf && ac.state === 'running' && now - lastSnd > 38) {
       lastSnd = now;
       const s = ac.createBufferSource(), g = ac.createGain();
-      s.buffer = buf; s.playbackRate.value = RATE[k] || 1; g.gain.value = 0.42;
+      s.buffer = buf; s.playbackRate.value = RATE[k] || 1; g.gain.value = 0.26;
       s.connect(g).connect(ac.destination); s.start(0);
     }
     if (navigator.vibrate && now - lastVib > 45) { lastVib = now; try { navigator.vibrate(10); } catch (_) { /* 없음 */ } }

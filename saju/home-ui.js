@@ -7,7 +7,7 @@ import { MORE, MORE_NAME, PURPOSES, DREAMS } from './js/saju-more.js'; // 12-31 
 import { PRODUCTS, priceOf } from './js/saju-products.js?v=2';
 import { DETAIL, DETAIL_NAME } from './js/saju-detail.js?v=3'; // 01-01 님 "상세 풀이 엔진 전부"
 import { cardOfPillar } from './js/saju-60gapja.js'; // 12-31 결과 보내기 미리보기 = 님 60갑자 카드 // 12-31 님 "다른 데서 잠그는 건 우리도 값 매겨 잠궈"
-import { visualTop } from './js/saju-visual.js'; // 01-01 님 OK: 그림 사주 (님 60갑자·오행 아이콘)
+import { visualTop, visualSpeech } from './js/saju-visual.js?v=2'; // 01-01 님 OK: 그림 사주 (님 60갑자·오행 아이콘)
 
 const READY = ['chart', 'luck', 'today', 'compat', 'luckyNumber', 'archive', 'newyear', ...Object.keys(MORE), ...Object.keys(DETAIL)];
 const NAME = { chart: '내 사주 · 만세력', luck: '대운·세운', today: '오늘의 사주', compat: '궁합', luckyNumber: '행운의 번호', archive: '내 사주 기록', newyear: '2027 신년운세', ...MORE_NAME, ...DETAIL_NAME };
@@ -136,23 +136,49 @@ function ezR(r) { // 결과 전체를 쉬운 말로 (원본 r은 안 건드림)
   return Object.assign({}, r, { summary3: (r.summary3 || []).map(easy), blocks: (r.blocks || []).map(B), badges: (r.badges || []).filter((b) => !/경계|야자시|조자시|진태양시/.test(b)).map((b) => (b === 'KST 표준시' ? '서울 표준시' : easy(b))) });
 }
 /* ── 01-01 님 "타로처럼 플레이 누르면 리딩 읽기 버튼": 타로와 같은 tts.js(기기 기본 음성)로 읽음. 못 읽는 기기엔 버튼을 안 그림(자리도 안 잡음) ── */
-function ttsText(title, r) {
+/* 01-02 님 "풀이 읽어주기 누르면 그림으로 나온 것까지 포함해서 처음부터 끝까지 전부 풀어서": 화면 순서 그대로,
+   그림 요약·기둥 표·막대·카드·흐름표까지 말로 바꿔 읽음. 끝에 참고용 안내까지. */
+const EKO = { 목: '나무', 화: '불', 토: '흙', 금: '쇠', 수: '물' };
+const SPOS = { year: '태어난 해', month: '태어난 달', day: '태어난 날', hour: '태어난 시' };
+const ORD = ['첫째', '둘째', '셋째', '넷째', '다섯째'];
+function ttsText(title, r, id) {
   const out = [title + '.'];
-  (r.summary3 || []).forEach((x) => out.push(x));
+  if (id === 'chart' && me) { const v = visualSpeech(me); if (v) out.push(v); }
+  const sm = r.summary3 || [];
+  if (sm.length) out.push('먼저 핵심 ' + sm.length + '줄이에요.\n' + sm.map((x, i) => (ORD[i] || (i + 1) + '번') + ', ' + x).join('\n'));
   (r.blocks || []).forEach((b) => {
-    if (b.type === 'pillars') return;
     const t = [];
     if (b.title) t.push(b.title.replace(/^\d+\.\s*/, '') + '.');
     (b.lines || []).forEach((l) => t.push(l));
-    if (b.type === 'bars') b.items.forEach((x) => t.push(x.label + ' ' + (x.count != null ? x.count + '개' : x.score + '점') + '.'));
-    else (b.items || []).forEach((x) => t.push([x.label, x.text, x.note].filter(Boolean).join('. ') + '.'));
-    out.push(t.join(' '));
+    if (b.type === 'pillars') {
+      b.items.slice().reverse().forEach((p) => {
+        const es = EKO[p.element && p.element.stem] || '', eb = EKO[p.element && p.element.branch] || '';
+        t.push((SPOS[p.position] || p.label) + ' 기둥은 ' + p.kor + '.' +
+          ' 위 글자 ' + p.stem + (es ? ', ' + es + ' 기운' : '') + (p.tenGodStem ? ', ' + p.tenGodStem : '') + '.' +
+          ' 아래 글자 ' + p.branch + (eb ? ', ' + eb + ' 기운' : '') + (p.tenGodBranch ? ', ' + p.tenGodBranch : '') + '.' +
+          (p.twelveStage ? ' 기운의 흐름은 ' + p.twelveStage + '.' : '') +
+          (p.hiddenStems && p.hiddenStems.length ? ' 속에 숨은 글자는 ' + p.hiddenStems.map((h) => h.stem).join(', ') + '.' : '') +
+          (p.position === 'day' ? ' 이 기둥이 나를 뜻해요.' : ''));
+      });
+      if (b.note) t.push(b.note);
+    } else if (b.type === 'bars') {
+      b.items.forEach((x) => t.push((EKO[x.label] ? EKO[x.label] + ' 기운' : x.label) + ' ' + (x.count != null ? x.count + '개' : x.score + '점') + '.'));
+    } else if (b.type === 'cards') {
+      b.items.forEach((x) => t.push(x.label + ' 카드 그림이에요. ' + (x.text || '')));
+    } else if (b.type === 'timeline') {
+      b.items.forEach((x) => t.push([x.label, x.text, x.sub, x.note].filter(Boolean).join('. ') + '.' + (x.highlight ? ' 지금 이 시기예요.' : '')));
+    } else (b.items || []).forEach((x) => t.push([x.label, x.text, x.note].filter(Boolean).join('. ') + '.'));
+    if (t.length) out.push(t.join('\n'));
   });
-  return out.join('\n\n');
+  out.push('여기까지예요. 이 풀이는 AI가 만든 참고용이고, ' + ((r.disclaimers || DISCLAIMERS)[0] || ''));
+  return out.join('\n\n')
+    .replace(/\s*\([\u3400-\u9FFF\s·,]+\)/g, '') // 한자 괄호는 소리로 안 읽음 (임(壬) → 임)
+    .replace(/[\u3400-\u9FFF]+/g, '')
+    .replace(/([.!?])\s*\.+/g, '$1').replace(/ +\./g, '.');
 }
 function ttsBar() {
   if (!(window.HBTts && HBTts.ok)) return '';
-  return '<div class="sj-tts" role="group" aria-label="풀이 읽어주기"><button type="button" class="sj-tts-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-p" d="M8 5v14l11-7z"/><path class="i-z" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><b>풀이 읽어주기</b></button><button type="button" class="sj-tts-st" hidden>멈추기</button><span class="sj-tts-n" aria-live="polite"></span></div>';
+  return '<div class="sj-tts" role="group" aria-label="풀이 읽어주기" data-s="idle"><button type="button" class="sj-tts-go"><span class="sj-tts-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="i-p" d="M8 5v14l11-7z"/><path class="i-z" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></span><span class="sj-tts-tx"><b>풀이 읽어주기</b><small>처음부터 끝까지 · 그림까지 말로 풀어 줘요</small></span></button><span class="sj-tts-r"><span class="sj-tts-n" aria-live="polite"></span><button type="button" class="sj-tts-st" hidden>멈추기</button></span></div>';
 }
 let ttsSrc = '';
 function ttsUi(bar, s, i, m) {
@@ -160,6 +186,7 @@ function ttsUi(bar, s, i, m) {
   bar.classList.toggle('on', st === 'play'); bar.classList.toggle('pz', st === 'pause');
   bar.querySelector('.sj-tts-st').hidden = st === 'idle';
   bar.querySelector('.sj-tts-go b').textContent = st === 'play' ? '잠시 멈춤' : st === 'pause' ? '이어 듣기' : s === 'end' ? '다시 듣기' : s === 'error' ? '이 기기에선 읽기 어려워' : '풀이 읽어주기';
+  bar.querySelector('.sj-tts-go small').textContent = st === 'play' ? '듣는 중 · 누르면 잠시 멈춰요' : st === 'pause' ? '멈춘 곳부터 이어서 읽어요' : '처음부터 끝까지 · 그림까지 말로 풀어 줘요';
   bar.querySelector('.sj-tts-n').textContent = st === 'idle' ? '' : (i + ' / ' + m);
   bar.dataset.s = st;
 }
@@ -265,7 +292,7 @@ function render(id, r, extra) {
     r.blocks.map((b) => block(b, id)).join('') + deepBtn(id) + next + tools + shareRow(id, r, extra) +
     '<div class="sj-disc"><p class="sj-local">기기 안에서만 계산해요 · 서버로 보내지 않아요</p><p class="sj-ai">이 풀이는 AI가 만든 참고용</p>' + (r.disclaimers || DISCLAIMERS).map((d) => '<p>' + esc(d) + '</p>').join('') + '</div>';
   out.hidden = false;
-  const tb = out.querySelector('.sj-tts'); if (tb) tb.dataset.src = ttsText(ttl0, r);
+  const tb = out.querySelector('.sj-tts'); if (tb) tb.dataset.src = ttsText(ttl0, r, id);
   show();
 }
 let quiet = false; // 팔괘 연출 중엔 결과 칸으로 끌어내리지 않음
@@ -318,7 +345,7 @@ function renderDetail(id, r, extra) {
     '<p class="sjd-end"><button type="button" data-dclose>풀이 닫기</button></p>',
   ];
   body.innerHTML = parts.map((h, i) => h.replace(/^<(\w+)/, '<$1 style="--i:' + Math.min(i, 14) + '"')).join('');
-  { const tb = body.querySelector('.sj-tts'); if (tb) tb.dataset.src = ttsText(title, r); }
+  { const tb = body.querySelector('.sj-tts'); if (tb) tb.dataset.src = ttsText(title, r, id); }
   body.hidden = true; load.hidden = false; sc.scrollTop = 0;
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wait = reduce ? 250 : 1150;

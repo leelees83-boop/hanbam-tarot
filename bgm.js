@@ -26,6 +26,13 @@
   var pos = (function () { try { return JSON.parse(sessionStorage.getItem(POSK) || "null"); } catch (_) { return null; } })();
   var VOL = 0.45, BASE = "/assets/bgm/";
   var TRACKS = ["undertow.mp3", "snowfall.mp3", "there-is-a-place.mp3", "the-long-dark.mp3", "mystical-piano.mp3"];
+  /* 01-02 님 "한밤사주로 왔을 때 음악은 따로 제작해서 넘겨줄게": 사주 전용 곡 자리.
+     님 곡을 받으면 assets/bgm/ 에 넣고 아래 목록에 파일 이름만 적으면 /saju/ 페이지에선 이 곡들만 나옴.
+     목록이 비어 있는 동안은 지금처럼 타로 곡 그대로. 타로↔사주를 오가면 그쪽 곡으로 새로 시작. */
+  var SAJU_TRACKS = [];
+  var SIDE = /^\/saju\//.test(location.pathname) && SAJU_TRACKS.length ? "s" : "t";
+  if (SIDE === "s") TRACKS = SAJU_TRACKS;
+  if (pos && (pos.s || "t") !== SIDE) pos = null;
   /* 2026-12-27 대표님: 처음엔 꺼진 채로 → 뽑기에서 카드 펼침을 손으로 처음 만질 때 켜짐(hbBgmKick).
      한 번 버튼으로 켜거나 끄면 그 선택을 기억(mtBgm on/off). 켜 둔 사람은 다음부터 첫 터치에 바로 켜짐. */
   var pref = (function () { try { return localStorage.getItem("mtBgm"); } catch (_) { return null; } })();
@@ -40,7 +47,7 @@
 
   function savePos() {
     if (!au || cur < 0) return;
-    try { sessionStorage.setItem(POSK, JSON.stringify({ i: cur, t: Math.floor(au.currentTime || 0) })); } catch (_) {}
+    try { sessionStorage.setItem(POSK, JSON.stringify({ i: cur, t: Math.floor(au.currentTime || 0), s: SIDE })); } catch (_) {}
   }
   function ensure() {
     if (au) return au;

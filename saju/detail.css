@@ -33,13 +33,24 @@ html.sjd-on,html.sjd-on body{overflow:hidden}
 .sj-deep small{font-weight:400;font-size:13px;opacity:.9}
 @media (prefers-reduced-motion:reduce){.sjd-card i,.sjd-card::after,.sjd-dots u,.sjd-body>*{animation:none}}
 @media (min-width:1100px){.sjd-h{min-height:68px}.sjd-h b{font-size:21px}.sjd-card{width:200px;height:300px}.sjd-load p{font-size:19px}.sjd-body{max-width:54rem;padding:30px 28px 60px}.sjd-body .sj-b{padding:20px 22px 18px}.sj-deep{font-size:20px;min-height:60px}}
-/* 01-01 님 "타로처럼 플레이 누르면 리딩 읽기 버튼" — 풀이 읽어주기 바 (사주 밝은 톤) */
-.sj-tts{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;min-height:54px;box-sizing:border-box;max-width:420px;margin:12px auto 4px;padding:6px 8px;border:1px solid rgba(126,90,31,.35);border-radius:999px;background:#FFFDF6;box-shadow:0 2px 8px rgba(126,90,31,.08)}
-.sj-tts button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #7E5A1F;background:transparent;color:#7E5A1F;font:inherit;font-size:15px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* 01-01 님 "타로처럼 플레이 누르면 리딩 읽기 버튼" · 01-02 님 "풀이 읽어주기 더 눈에 띄게, 플레이 누르고 싶게": 큰 금빛 재생 원 + 설명 한 줄, 높이 고정(깜박임 없음) */
+.sj-tts{display:flex;align-items:center;gap:10px;width:100%;max-width:26rem;min-height:76px;box-sizing:border-box;margin:14px auto 6px;padding:10px 12px 10px 10px;border:1.5px solid rgba(140,101,38,.55);border-radius:20px;background:linear-gradient(135deg,#FFF9EA,#F5E8C8);box-shadow:0 6px 18px rgba(126,90,31,.16)}
+.sj-tts button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sj-tts button[hidden]{display:none}
-.sj-tts svg{width:16px;height:16px;fill:currentColor;flex:none}
-.sj-tts .i-z{display:none}.sj-tts.on .i-p{display:none}.sj-tts.on .i-z{display:inline}
-.sj-tts.on .sj-tts-go{background:#7E5A1F;color:#FFFDF6}
-.sj-tts-n{min-width:4.5em;text-align:center;font-size:13px;color:#7E5A1F;font-variant-numeric:tabular-nums}
+.sj-tts-go{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:56px;padding:0;border:0;background:transparent;color:#5E4216;text-align:left}
+.sj-tts-ic{position:relative;display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:50%;background:linear-gradient(145deg,#8C6526,#C29A52);color:#FFFDF6;box-shadow:0 4px 12px rgba(126,90,31,.38)}
+.sj-tts-ic::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(181,141,69,.55);animation:sjTtsP 2.2s ease-out infinite}
+.sj-tts-ic svg{width:24px;height:24px;fill:currentColor;margin-left:3px}
+.sj-tts .i-z{display:none}.sj-tts.on .i-p,.sj-tts.pz .i-z{display:none}.sj-tts.on .i-z,.sj-tts.pz .i-p{display:inline}
+.sj-tts.on .sj-tts-ic svg{margin-left:0}
+.sj-tts.on .sj-tts-ic::after,.sj-tts.pz .sj-tts-ic::after{animation:none;opacity:0}
+.sj-tts-tx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.sj-tts-tx b{font-size:18px;font-weight:800;letter-spacing:.01em;line-height:1.2}
+.sj-tts-tx small{font-size:13px;line-height:1.35;color:#7E5A1F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sj-tts-r{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.sj-tts-st{min-height:34px;padding:0 14px;border-radius:999px;border:1px solid #7E5A1F;background:#FFFDF6;color:#7E5A1F;font-size:14px;font-weight:700}
+.sj-tts-n{font-size:12px;color:#7E5A1F;font-variant-numeric:tabular-nums}
 .sj-tts-n:empty{display:none}
-@media (min-width:1100px){.sj-tts{min-height:64px;max-width:520px;gap:12px}.sj-tts button{min-height:48px;padding:0 22px;font-size:18px}.sj-tts svg{width:19px;height:19px}.sj-tts-n{font-size:16px}}
+@keyframes sjTtsP{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.18);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sj-tts-ic::after{animation:none;opacity:.5;transform:none}}
+@media (min-width:1100px){.sj-tts{max-width:34rem;min-height:96px;gap:14px;padding:14px 18px 14px 14px;border-radius:24px}.sj-tts-go{gap:16px}.sj-tts-ic{width:68px;height:68px}.sj-tts-ic svg{width:30px;height:30px}.sj-tts-tx b{font-size:23px}.sj-tts-tx small{font-size:16px}.sj-tts-st{min-height:42px;font-size:16px;padding:0 18px}.sj-tts-n{font-size:15px}}

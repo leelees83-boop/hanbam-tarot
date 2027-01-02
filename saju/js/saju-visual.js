@@ -43,4 +43,24 @@ export function visualTop(me) {
     return h;
   } catch (_) { return ''; }
 }
-export default { visualTop };
+/** 01-02 님 "풀이 읽어주기는 그림으로 나온 것까지 전부 풀어서": 위 그림 요약을 말로 (읽어주기 전용, 화면엔 안 씀) */
+export function visualSpeech(me) {
+  try {
+    const P = me && me.pillars, E = me && me.elements; if (!P || !P.day || !E) return '';
+    const out = ['그림으로 보는 내 사주. 내 여덟 글자예요. 기둥 하나가 그림 하나예요.'];
+    for (const [k, lab] of POS) {
+      const p = P[k], n = p && gzNo(p);
+      if (!p || !n) { out.push(lab.replace(' · 나', '') + ' 기둥은 시간을 몰라서 비워 뒀어요.'); continue; }
+      out.push(lab.replace(' · 나', '') + ' 기둥은 ' + p.kor + '. ' + '그림은 ' + (STEM[p.stem] || [''])[0] + ', ' + (AN[p.branch] || '') + '.' + (k === 'day' ? ' 노란 빛이 도는 이 자리가 바로 나예요.' : ''));
+    }
+    const ks = ['wood', 'fire', 'earth', 'metal', 'water'], mx = Math.max(...ks.map((k) => E[k] || 0));
+    out.push('다섯 기운. 점 하나가 글자 하나예요. ' + ks.map((k) => { const ko = KEY[k], n = E[k] || 0; return EN[ko] + ' ' + n + '개' + (n === mx && n > 0 ? ', 가장 많아요' : n === 0 ? ', 비었어요' : ''); }).join('. ') + '.');
+    out.push('둥근 그림은 다섯 기운이 서로 돕고 누르는 모습이에요. 초록 화살표는 도와주는 사이, 분홍 화살표는 눌러 주는 사이예요. 나무는 불을, 불은 흙을, 흙은 쇠를, 쇠는 물을, 물은 나무를 도와줘요.');
+    const d = P.day, dEl = d.element && d.element.stem, dom = (E.dominant || [])[0], lack = (E.lacking || [])[0];
+    if (dEl in OI) out.push('나는 ' + (STEM[d.stem] || ['', ''])[1] + ' 같은 사람이에요. 태어난 날 위 글자가 나를 뜻해요.');
+    if (dom in OI) out.push(EN[dom] + ' 기운이 가장 힘이 세요. 잘하는 일도, 지치는 이유도 여기서 와요.');
+    out.push(lack in OI ? EN[lack] + ' 기운을 채우면 편해져요. ' + TIP[lack] + '가 도움이 돼요.' : '다섯 기운이 고르게 있어요. 비어 있는 기운이 없어요.');
+    return out.join('\n');
+  } catch (_) { return ''; }
+}
+export default { visualTop, visualSpeech };
