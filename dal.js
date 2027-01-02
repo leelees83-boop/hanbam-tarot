@@ -162,32 +162,13 @@
     resetTest: function () { if (!isTest() || remote()) return false; lsSet(KEY, K.blank(Date.now())); return true; }
   };
   function fire() { try { window.dispatchEvent(new CustomEvent("mt:dal-sync")); } catch (e) {} }
-  /* ── 관리자 모드: 01-02 님 작업지시서(출시 전 보안)로 꺼냄 ──
-     예전엔 님 계정 이메일의 해시값과 시험 달파편 수가 이 파일에 들어 있어 누구나 볼 수 있었어. 둘 다 지움.
-     이제 관리자 모드는 항상 꺼져 있고, 예전에 켜 둔 기기의 시험 달파편(adminInit)은 처음 열 때 0으로 돌아가.
-     시험이 필요하면 서버(관리자 권한)에서 하도록 바꿀 것 */
-  var AKEY = "mt.adm.v1";
-  try { localStorage.removeItem("mt.nolimit"); localStorage.removeItem(AKEY); } catch (e) {}
-  function adminOn() { return false; }
-  function admReset() { var s = lsGet(KEY, null); if (s && s.adminInit) { s.paid = 0; delete s.adminInit; lsSet(KEY, s); } }
-  admReset();
-  D.admin = {
-    on: adminOn,
-    ok: function () { return adminOn() && !remote(); },
-    fill: function (n) { if (!D.admin.ok()) return false; var s = loadLocal(); s.paid = Math.max(0, Math.floor(+n || 0)); s.adminInit = s.adminInit || Date.now(); save(s); fire(); return true; },
-    setCells: function (c) { if (!D.admin.ok()) return false; var s = loadLocal(); s.cells = Math.max(0, Math.min(C.FULL, +c || 0)); save(s); fire(); return true; },
-    setCycle: function (c) { if (!D.admin.ok()) return false; var s = loadLocal(); s.cycle = Math.max(0, Math.min(C.COLORS.length - 1, +c || 0)); save(s); fire(); return true; },
-    seenNow: function () { if (!D.admin.ok()) return false; D.markSeen(); fire(); return true; },
-    /* 내 달 별 손으로 켜기: kind = basic(3장) | deep(일곱 장 리딩) | off(끄기). 지금 회차, 이 기기 시험 지갑만 */
-    setStar: function (card, kind) {
-      if (!D.admin.ok()) return false; card = +card; if (!(card >= 0 && card <= 77)) return false;
-      var s = loadLocal(), now = Date.now(), m = s.stars[s.cycle] || (s.stars[s.cycle] = {});
-      if (kind === "off") delete m[card];
-      else { var st = m[card] || { n: 0, first: now, last: now, deep: 0 }; st.n++; st.last = now; if (kind === "deep") st.deep = (st.deep || 0) + 1; else st.basic = (st.basic || 0) + 1; m[card] = st; }
-      save(s); fire(); return true;
-    },
-    clearStars: function () { if (!D.admin.ok()) return false; var s = loadLocal(); s.stars[s.cycle] = {}; save(s); fire(); return true; }
-  };
+  /* ── 관리자 모드 없음 (01-02 님 작업지시서 P0): 이 파일엔 관리자 판별·시험 지급 코드가 없어.
+     관리자 일은 나중에 서버(dalApi)에서 권한을 확인해서만 해. 다른 파일이 부르는 자리만 남겨 두고 늘 '아님'을 돌려줌.
+     예전에 켜 둔 기기의 시험 달파편(adminInit)은 처음 열 때 0으로 돌아가 */
+  try { localStorage.removeItem("mt.nolimit"); } catch (e) {}
+  (function () { var s = lsGet(KEY, null); if (s && s.adminInit) { s.paid = 0; delete s.adminInit; lsSet(KEY, s); } })();
+  function no() { return false; }
+  D.admin = { on: no, ok: no, fill: no, setCells: no, setCycle: no, seenNow: no, setStar: no, clearStars: no };
   /* 로그인 화면이 있는 페이지: 로그인 상태가 정해질 때마다 다시 확인 */
   D.invite.capture();
   /* 로그인 상태가 바뀌면: 서버 모드면 지갑 받아 오고, 초대 가입 보상 확인 */

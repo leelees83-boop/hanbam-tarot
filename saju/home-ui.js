@@ -263,7 +263,7 @@ function render(id, r, extra) {
     (id === 'chart' && me ? visualTop(me) : '') +
     '<ol class="sj-sum">' + r.summary3.map((s, i) => '<li><i>' + (i + 1) + '</i>' + esc(s) + '</li>').join('') + '</ol>' +
     r.blocks.map((b) => block(b, id)).join('') + deepBtn(id) + next + tools + shareRow(id, r, extra) +
-    '<div class="sj-disc"><p class="sj-local">기기 안에서만 계산해요 · 서버로 보내지 않아요</p>' + (r.disclaimers || DISCLAIMERS).map((d) => '<p>' + esc(d) + '</p>').join('') + '</div>';
+    '<div class="sj-disc"><p class="sj-local">기기 안에서만 계산해요 · 서버로 보내지 않아요</p><p class="sj-ai">이 풀이는 AI가 만든 참고용</p>' + (r.disclaimers || DISCLAIMERS).map((d) => '<p>' + esc(d) + '</p>').join('') + '</div>';
   out.hidden = false;
   const tb = out.querySelector('.sj-tts'); if (tb) tb.dataset.src = ttsText(ttl0, r);
   show();
@@ -314,7 +314,7 @@ function renderDetail(id, r, extra) {
     '<ol class="sj-sum">' + r.summary3.map((s2, i) => '<li><i>' + (i + 1) + '</i>' + esc(s2) + '</li>').join('') + '</ol>',
     ...r.blocks.map((b) => block(b, id)),
     next + shareRow(id, r, extra),
-    '<div class="sj-disc"><p class="sj-local">기기 안에서만 계산해요 · 서버로 보내지 않아요</p>' + (r.disclaimers || DISCLAIMERS).map((d) => '<p>' + esc(d) + '</p>').join('') + '</div>',
+    '<div class="sj-disc"><p class="sj-local">기기 안에서만 계산해요 · 서버로 보내지 않아요</p><p class="sj-ai">이 풀이는 AI가 만든 참고용</p>' + (r.disclaimers || DISCLAIMERS).map((d) => '<p>' + esc(d) + '</p>').join('') + '</div>',
     '<p class="sjd-end"><button type="button" data-dclose>풀이 닫기</button></p>',
   ];
   body.innerHTML = parts.map((h, i) => h.replace(/^<(\w+)/, '<$1 style="--i:' + Math.min(i, 14) + '"')).join('');
