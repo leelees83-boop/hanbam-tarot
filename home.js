@@ -313,9 +313,26 @@ var rit=R$("ritual"),wrap=R$("ringWrap"),ring=R$("ring3"),guide=R$("rGuide"),fla
 var CARDS=(window.SITE&&SITE.cards)||[],TOP=(window.SITE&&SITE.topics)||{};
 /* 달파편 리딩 (2026-12-25 v2): 리딩 고르기에서 달파편을 쓰고 넘어오면 ?reading=종류 로 바로 펼침 */
 [["light","마음속 물음 하나"],["basic","밤에서 새벽까지"],["deep","일곱 별의 긴 이야기"]].forEach(function(x){TOP[x[0]]=TOP[x[0]]||{name:x[1]}});
-/* 12-30 아침 7시 알림을 누르면 ?today=1&c=카드&r=0|1 로 옴 → 오늘의 한 장을 바로 열고, 알림에 보여 준 그 카드가 나오게 (하루 무료 1번 규칙은 그대로) */(function(){var q=location.search;if(!/[?&]today=1(?:&|$)/.test(q))return;var c=+((q.match(/[?&]c=(\d{1,2})(?:&|$)/)||[])[1]),r=(q.match(/[?&]r=([01])(?:&|$)/)||[])[1]==="1";if(c>=0&&c<78)window.PUSHC={c:c,r:r};try{history.replaceState(null,"",location.pathname)}catch(_){}addEventListener("load",function(){setTimeout(function(){try{dive("today","")}catch(_){}},450)})})();
-/* 12-30 님 벤치마크 지시서 1번: ?open=ny 로 오면 2027 신년 한 장을 바로 (오늘의 무료 한 장과 같은 하루 1번) */(function(){if(!/[?&]open=ny(?:&|$)/.test(location.search))return;try{history.replaceState(null,"",location.pathname)}catch(_){}addEventListener("load",function(){setTimeout(function(){try{dive("ny","")}catch(_){}},450)})})();
-var RD=null;(function(){var m=location.search.match(/[?&]reading=(light|basic|deep)/);if(!m)return;try{var p=JSON.parse(sessionStorage.getItem("mt.reading")||"null");if(p&&p.type===m[1]&&Date.now()-p.ts<15*60000){RD=p;var q=sessionStorage.getItem("mt.sit");if(q&&q!=="today"&&TOP[q]&&TOP[q].up)RD.sit=q}sessionStorage.removeItem("mt.sit")}catch(_){}history.replaceState(null,"",location.pathname);var rdOff=function(){document.documentElement.classList.remove("rd-go")};if(RD)setTimeout(function(){dive(RD.type,"")},350);setTimeout(rdOff,RD?4000:0)})();
+/* 01-02 님 지시: 주소로 들어오는 홈 라우트를 한 곳에서 한 번만 고름 (중복 실행·무료 한도 이중 차감 없음).
+   우선순위는 예전 코드가 실제로 돌던 순서 그대로: ① ?today=1 (아침 알림, c·r = 보여 줄 카드) ② ?open=ny (2027 신년 한 장) ③ ?reading=light|basic|deep (달파편 리딩, 메뉴에서 만든 15분 세션이 있어야 펼침) ④ ?c= (친구가 보낸 카드 선물, to·r 같이).
+   예전엔 ①~③이 주소를 통째로 지워서(상태·UTM·#해시·나머지 파라미터까지) 뒤 순서는 못 봤음 → 이제는 이긴 라우트가 실제로 쓴 파라미터만 지우고 history.state·경로·안 쓴 query·#해시는 그대로 둠.
+   ① today 는 c·r 을 같은 분기에서 지워서 ④ 선물로 새지 않게 함. 진 라우트의 파라미터는 주소에 남지만 이번에 실행하지 않음 */
+var ROUTE=(function(){var q=new URLSearchParams(location.search),o={kind:null,drop:[]};
+ if(q.get("today")==="1"){o.kind="today";o.drop=["today","c","r"];var cv=q.get("c"),rv=q.get("r");if(cv!=null&&/^\d{1,2}$/.test(cv)&&+cv<78)o.push={c:+cv,r:rv==="1"};return o}
+ if(q.get("open")==="ny"){o.kind="ny";o.drop=["open"];return o}
+ var rd=q.get("reading");if(rd==="light"||rd==="basic"||rd==="deep"){o.kind="reading";o.type=rd;o.drop=["reading"];return o}
+ var gc=parseInt(q.get("c"),10);if(!isNaN(gc)&&gc>=0&&gc<78){o.kind="gift";o.c=gc;o.to=q.get("to");o.r=q.get("r")==="1";o.drop=["c","to","r"]}
+ return o})(),ROUTE_DONE=false;
+/* 쓴 파라미터만 지움: 원래 주소 글자(인코딩)를 그대로 두고 그 키만 뺌. history.state·#해시 유지, 기록은 새로 안 쌓음(뒤로 가기 그대로) */
+function routeDrop(keys){try{var raw=location.search.replace(/^\?/,"");if(!raw)return;var keep=raw.split("&").filter(function(seg){if(!seg)return false;var k=seg.split("=")[0];try{k=decodeURIComponent(k.replace(/\+/g," "))}catch(_){}return keys.indexOf(k)<0});history.replaceState(history.state,"",location.pathname+(keep.length?"?"+keep.join("&"):"")+location.hash)}catch(_){}}
+/* 라우트 실행은 한 번뿐 (dive 안의 diving·무료 한도 검사는 그대로) */
+function routeGo(tp,ms){if(ROUTE_DONE)return;ROUTE_DONE=true;setTimeout(function(){try{dive(tp,"")}catch(_){}},ms)}
+/* 12-30 아침 7시 알림: 오늘의 한 장을 바로 열고, 알림에 보여 준 그 카드가 나오게 (하루 무료 1번 규칙은 그대로) */
+if(ROUTE.kind==="today"){if(ROUTE.push)window.PUSHC=ROUTE.push;routeDrop(ROUTE.drop);addEventListener("load",function(){routeGo("today",450)})}
+/* 12-30 님 벤치마크 지시서 1번: 2027 신년 한 장을 바로 (오늘의 무료 한 장과 같은 하루 1번) */
+if(ROUTE.kind==="ny"){routeDrop(ROUTE.drop);addEventListener("load",function(){routeGo("ny",450)})}
+/* 달파편 리딩 (2026-12-25 v2): 메뉴에서 달파편을 쓰고 넘어오면 ?reading=종류 로 바로 펼침 (세션 15분 안 + 종류가 같을 때만) */
+var RD=null;(function(){var rdOff=function(){document.documentElement.classList.remove("rd-go")};if(ROUTE.kind!=="reading"){setTimeout(rdOff,0);return}try{var p=JSON.parse(sessionStorage.getItem("mt.reading")||"null");if(p&&p.type===ROUTE.type&&Date.now()-p.ts<15*60000){RD=p;var q=sessionStorage.getItem("mt.sit");if(q&&q!=="today"&&TOP[q]&&TOP[q].up)RD.sit=q}sessionStorage.removeItem("mt.sit")}catch(_){}routeDrop(ROUTE.drop);if(RD)routeGo(RD.type,350);setTimeout(rdOff,RD?4000:0)})();
 var SPREAD={basic:["지나온 밤","지금의 달","다가올 새벽"],deep:["지나온 밤","지금의 달","다가올 새벽","조언","숨은 변수","걸림돌","최종 흐름"]};
 /* 78장 풀이 (대표님 파일 2026-12-25): readings78.json, 사이트 카드 번호 순서. 뽑기 들어갈 때 미리 받아 둠 */
 /* 통합 리딩 (대표님 파일 2026-12-25): integrated78.json = 카드별 [지나온·지금·다가올] 한 줄 + 분위기 7 + 달 마무리 5 + 7장 연결 5 */
@@ -1030,12 +1047,12 @@ addEventListener("resize",function(){if(diving)dSize()});
 /* 예시 이미지 */
 drawShare(R$("frMock"),"지민",17,false).catch(function(){});
 /* 받은 링크로 들어온 경우 */
-(function(){var q=new URLSearchParams(location.search),ci=parseInt(q.get("c"),10);if(isNaN(ci)||ci<0||ci>=CARDS.length)return;var n=cleanName(q.get("to")),isR=q.get("r")==="1",c=CARDS[ci],gift=R$("gift");
+(function(){if(ROUTE.kind!=="gift"||ROUTE_DONE)return;var ci=ROUTE.c;if(ci>=CARDS.length)return;ROUTE_DONE=true;var n=cleanName(ROUTE.to),isR=ROUTE.r,c=CARDS[ci],gift=R$("gift");
  gift.innerHTML='<div class="g-top"><div class="gc" id="gc" role="button" tabindex="0" aria-label="카드 뒤집기"><div class="in"><div class="bk">'+(ISPK()?'<img src="'+PK()+'back.webp" alt="" style="width:100%;height:100%;object-fit:cover;display:block">':backSVG(DEF).replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" '))+'</div><div class="fc"><img src="'+FRONT(ci)+'" alt="'+c.n+'"'+(isR?' class="rev"':'')+'></div></div></div></div><div class="g-pan"><p class="from">누군가 너를 떠올리며 뽑은 카드</p><h2>'+(n?esc(n)+'님의':'너의')+' 오늘의 카드</h2><p class="tap" id="gTap">카드를 눌러 살며시 뒤집어 봐</p><div class="res" id="gRes" hidden><h3>'+c.n+'</h3><p>'+(isR?"역방향":"정방향")+' · '+(isR?c.r:c.a)+'</p><p>'+esc(isR?S1.rev:S1.up)+'</p></div><div class="btns" id="gBtns" hidden><a class="pill gold" href="#friend" id="gBack">나도 누군가에게 별 건네기 ✦</a><button class="pill ghost" type="button" id="gMine">나의 한 장 만나기</button></div></div>';gift.classList.add("split");
  gift.hidden=false;document.body.classList.add("lock");
  function flip(){var g=R$("gc");if(g.classList.contains("flip"))return;g.classList.add("flip");R$("gTap").hidden=true;setTimeout(function(){R$("gRes").hidden=false;R$("gBtns").hidden=false},700)}
  R$("gc").onclick=flip;R$("gc").onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}};
- function shut(){gift.hidden=true;document.body.classList.remove("lock");history.replaceState(null,"",location.pathname)}
+ function shut(){gift.hidden=true;document.body.classList.remove("lock");routeDrop(ROUTE.drop)}
  R$("gBack").onclick=function(e){e.preventDefault();shut();scrollTo(0,0);R$("gFr").hidden=false;document.querySelector(".gate .scroll-cue").style.opacity=0;setTimeout(function(){R$("gName").focus({preventScroll:true})},300)};
  R$("gMine").onclick=function(){shut();dive("today","")};})();
 
