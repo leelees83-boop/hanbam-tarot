@@ -52,7 +52,8 @@
   function dal() {
     var n = 0;
     try { if (window.DalStore && DalStore.paid) n = DalStore.paid(); else { var s = JSON.parse(localStorage.getItem("mt.dal.v1") || "null"); n = (s && s.paid) || 0; } } catch (e) {}
-    document.querySelectorAll("[data-dal]").forEach(function (b) { b.textContent = n; });
+    var t = (window.DalStore && DalStore.num) ? DalStore.num(n) : String(Math.round((+n || 0) * 10) / 10);   /* 01-02 마이와 같은 표기 (0.7, 1) */
+    document.querySelectorAll("[data-dal]").forEach(function (b) { b.textContent = t; });
   }
 
   /* 4번째 칸(달빛 호수)은 토글: 달빛 호수에서는 '한밤타로'(홈으로) · 다른 화면에서는 '달빛 호수'(호수로) — 2026-12-27 대표님 */

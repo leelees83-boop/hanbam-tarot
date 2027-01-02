@@ -1195,7 +1195,7 @@ function ymdOf(date) {
   throw new RangeError('날짜를 읽지 못했어요.');
 }
 
-/** 그 날짜의 일진 카드 (자정 경계, 날짜만 봄) */
+/** 그 날짜의 일진 카드 (0시 기준, 날짜만 봄) */
 export function cardOfDate(date) {
   const { year, month, day } = ymdOf(date);
   const n = Math.round(Date.UTC(year, month - 1, day) / 864e5 - BASE_DAY);

@@ -1,6 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /draft/
-Disallow: /server/
 
 Sitemap: https://hanbamtarot.com/sitemap.xml

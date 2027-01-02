@@ -7,7 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
 <title>한밤타로 · 오늘 밤, 나에게 온 한 장</title>
 <meta name="description" content="잠들기 전, 광고 없이 오늘 밤의 타로 한 장을 만나 봐. 소중한 사람을 떠올리며 대신 뽑아 카드로 건넬 수도 있어.">
-<meta property="og:title" content="한밤타로 · 오늘의 카드 한 장">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hanbamtarot.com/">
+<meta property="og:title" content="한밤타로 · 오늘 밤, 나에게 온 한 장">
 <meta property="og:description" content="잠들기 전, 광고 없이 오늘 밤의 타로 한 장을 만나 봐. 소중한 사람을 떠올리며 대신 뽑아 카드로 건넬 수도 있어.">
 <meta property="og:image" content="https://hanbamtarot.com/assets/brand/share-v2.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://hanbamtarot.com/assets/brand/share-v2.jpg"><meta property="og:site_name" content="한밤타로"><meta property="og:locale" content="ko_KR"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -1091,11 +1093,11 @@ body{background:#150c28;color:var(--hb-ink);font-family:var(--hb-serif)}
 
 <script src="/content.js?v=11" defer></script><script src="/store.js?v=5" defer></script><script src="/att.js?v=3" defer></script><script src="/config.js?v=8" defer></script><script src="/dalcore.js?v=10" defer></script><script src="/dal.js?v=16" defer></script><script src="/auth.js?v=11" defer></script>
 <script src="/decks.js?v=8"></script>
-<script>/* 12-28 히스캣 첫 로딩 동안 뽑기 장면 그림 미리 받기: 장착 덱 뒷면 3종 + 달 시계 원판 (12-31 + 대문 카드 = 가장 새 덱 뒷면) */(function(){try{var ND=window.HB_DECKS&&HB_DECKS.by[HB_DECKS.newest];if(ND){var ni=new Image();ni.decoding="async";ni.src=ND.dir+"back.webp"}}catch(e){}try{var D=window.HB_DECKS,c=D&&D.by[D.current()],d=c?c.dir:"/assets/packs/dalbit/",L=[d+"back-ring.webp",d+"back.webp",d+"t/back.webp","/assets/clock/stage1.webp?v=2","/assets/clock/stage2.webp?v=2","/assets/clock/stage3.webp?v=2","/assets/clock/stage4.webp?v=2"];window.__hbPre=L.map(function(u){var i=new Image();i.decoding="async";i.src=u;if(i.decode)i.decode().catch(function(){});return i})}catch(_){}})()</script>
+<script>/* 12-28 히스캣 첫 로딩 동안 뽑기 장면 그림 미리 받기: 장착 덱 뒷면 3종 + 달 시계 원판 (12-31 + 대문 카드 = 가장 새 덱 뒷면) */(function(){try{var ND=window.HB_DECKS&&HB_DECKS.by[HB_DECKS.newest];if(ND){var ni=new Image();ni.decoding="async";ni.src=ND.dir+"back.webp"}}catch(e){}try{var D=window.HB_DECKS,c=D&&D.by[D.current()],d=c?c.dir:"/assets/packs/dalbit/",ce=0;try{ce=+((JSON.parse(localStorage.getItem("mt.dal.v1")||"null")||{}).cells)||0}catch(_){}var sf=ce<61?"stage1":ce<101?"stage2":ce<161?"stage3":"stage4",L=[d+"back-ring.webp",d+"back.webp",d+"t/back.webp","/assets/clock/"+sf+".webp?v=2"];window.__hbPre=L.map(function(u){var i=new Image();i.decoding="async";i.src=u;if(i.decode)i.decode().catch(function(){});return i})}catch(_){}})()</script>
 <script src="/tarot-v2-engine.js?v=1" defer></script>
 <script src="/tarot-seven-engine.js?v=8" defer></script>
 <script src="/talk.js?v=11" defer></script>
-<script src="/home.js?v=5" defer></script>
+<script src="/home.js?v=6" defer></script>
 <style>
 .bgm{position:fixed;right:14px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:200;width:42px;height:42px;border-radius:50%;border:1px solid rgba(243,220,154,.55);background:rgba(25,12,52,.72);color:#f3dc9a;display:grid;place-items:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
 .bgm svg{width:20px;height:20px}.bgm .off{display:none}.bgm.mute .on{display:none}.bgm.mute .off{display:block}
@@ -1158,6 +1160,6 @@ if(/[?&]fps=1/.test(location.search)){(function(){var d=document.createElement("
  setInterval(function(){var n=T.length,w=0,l=0;T.forEach(function(x){if(x[1]>w)w=x[1];if(x[1]>33)l++});d.textContent="fps "+n+"\nworst "+w.toFixed(0)+"ms\n>33ms "+l+"\nall >50ms "+slow+"/"+tot+(function(){var c=document.querySelector("canvas.warpfx");if(!c)return "";var cs=getComputedStyle(c),r=c.getBoundingClientRect(),q=c.getContext("2d").getImageData(0,0,c.width,c.height).data,k=0;for(var i=3;i<q.length;i+=64)if(q[i]>0)k++;return "\nwarp z"+cs.zIndex+" "+Math.round(r.width)+"x"+Math.round(r.height)+" px"+k})()},500)})()}
 </script>
 <link rel="preload" href="/assets/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/brand.css?v=21">
-<script src="/tabs.js?v=28" defer></script>
+<script src="/tabs.js?v=29" defer></script>
 </body>
 </html>

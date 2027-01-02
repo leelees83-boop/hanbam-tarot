@@ -15,7 +15,7 @@ const NAME = { chart: '내 사주 · 만세력', luck: '대운·세운', today: 
 const DEEP = ['chart_deep', 'compat_deep', 'luck_deep', 'day_deep', 'month_deep', 'year_deep', 'tojeong', 'move', 'goodday'];
 let lastOther = null, lastMode = 'romance'; // 궁합 상대: 이 화면 메모리에만, 저장 안 함
 const EL = { 목: 'wood', 화: 'fire', 토: 'earth', 금: 'metal', 수: 'water' };
-/* 01-02 님 지시서: '태어난 곳·하루가 바뀌는 때' 칸 없앰 → 계산은 서울 표준시(KST) 고정. 과거 서머타임·UTC+8:30만 반영, 해 기준 보정 없음.
+/* 01-02 님 지시서: 출생지·날짜 경계 선택 칸 없앰 → 계산은 서울 표준시(KST) 고정. 과거 서머타임·UTC+8:30만 반영, 해 기준 보정 없음.
    옛 기록에 경도·하루 경계 값이 남아 있어도 읽지 않음 */
 function kst(i) { const o = Object.assign({}, i); delete o.regionLongitude; delete o.dayBoundary; o.useTrueSolarTime = false; o.useHistoricalDst = true; return o; }
 
