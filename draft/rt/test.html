@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width, initial-scale=1"><title>홈 라우팅 점검 (점검용)</title>
 <style>body{font:13px/1.45 monospace;margin:8px;background:#111;color:#ddd}table{border-collapse:collapse;width:100%}td,th{border:1px solid #444;padding:3px 5px;vertical-align:top;text-align:left}.ok{color:#7f7}.bad{color:#f77;font-weight:700}#box{position:fixed;right:0;bottom:0;opacity:.05;pointer-events:none}</style></head><body>
 <!-- 점검용(라이브 아님): ?v=new|old&w=390|1280 · 홈(index.html 복사본)을 iframe 으로 열어 주소 라우트마다 결과를 잼. 시작 전 이 사이트 저장값을 통째로 적어 두고 끝나면 되돌림 -->
-<p id="st">점검 중…</p><table id="t"><tr><th>#</th><th>경우</th><th>결과 주소</th><th>state</th><th>알림카드</th><th>뽑기</th><th>선물</th><th>한도안내</th><th>rd-go</th><th>판정</th></tr></table><div id="box"></div>
+<p id="st">점검 중…</p><table id="t"><tr><th>#</th><th>경우</th><th>결과 주소</th><th>state</th><th>알림카드</th><th>뽑기 화면</th><th>선물</th><th>한도안내</th><th>rd-go</th><th>판정</th></tr></table><div id="box"></div>
 <script>
 var Q=new URLSearchParams(location.search),V=Q.get("v")==="old"?"old":"new",W=+Q.get("w")||390,P="/draft/rt/"+V+".html",T=document.getElementById("t");
 var LS0={},SS0={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);LS0[k]=localStorage.getItem(k)}for(i=0;i<sessionStorage.length;i++){k=sessionStorage.key(i);SS0[k]=sessionStorage.getItem(k)}
@@ -12,7 +12,7 @@ function used(){localStorage.setItem("motd.tarot.readings.v1",JSON.stringify([{i
 var fr;function frame(src){return new Promise(function(ok){if(fr)fr.remove();fr=document.createElement("iframe");fr.width=W;fr.height=800;fr.onload=function(){fr.onload=null;ok()};fr.src=src;document.getElementById("box").appendChild(fr)})}
 function wait(ms){return new Promise(function(ok){setTimeout(ok,ms)})}
 function onload2(){return new Promise(function(ok){fr.onload=function(){fr.onload=null;ok()}})}
-function look(){var w=fr.contentWindow,d=w.document,l=d.querySelector(".lim");return{url:(w.location.pathname===P?"":w.location.pathname)+w.location.search+w.location.hash,state:JSON.stringify(w.history.state),push:w.PUSHC?w.PUSHC.c+","+(w.PUSHC.r?1:0):"-",dive:d.getElementById("dive")&&!d.getElementById("dive").hidden?1:0,gift:d.getElementById("gift")&&!d.getElementById("gift").hidden?1:0,lim:l&&l.offsetParent!==null&&getComputedStyle(l).opacity!=="0"?1:0,rd:d.documentElement.classList.contains("rd-go")?1:0}}
+function look(){var w=fr.contentWindow,d=w.document,l=d.querySelector(".lim");return{url:(w.location.pathname===P?"":w.location.pathname)+w.location.search+w.location.hash,state:JSON.stringify(w.history.state),push:w.PUSHC?w.PUSHC.c+","+(w.PUSHC.r?1:0):"-",dive:(d.getElementById("dive")&&!d.getElementById("dive").hidden)||(d.getElementById("ritual")&&!d.getElementById("ritual").hidden)?1:0,gift:d.getElementById("gift")&&!d.getElementById("gift").hidden?1:0,lim:l&&l.classList.contains("on")?1:0,rd:d.documentElement.classList.contains("rd-go")?1:0}}
 var J="to=%EC%A7%80%EB%AF%BC";
 var CASES=[
  ["A 알림 today+UTM+#해시","?utm_source=t&today=1&c=5&r=1#h",null,{url:"?utm_source=t#h",push:"5,1",dive:1,gift:0}],
