@@ -168,7 +168,7 @@ def main():
         lists += f'<section class="sj-sec"><h2>{html.escape(cat)}<small>{len(items)}편</small></h2><ul class="sj-list">{cards}</ul></section>\n'
     if not lists:
         lists = '<p class="sj-empty">아직 꽂힌 글이 없어.</p>'
-    desc = "사주의 기초부터 한 편씩, 밤에 천천히 읽는 한밤사주 글 모음."
+    desc = "사주의 기초부터 60갑자 일주 이야기까지, 한 편씩 천천히 읽는 한밤사주 서재. 사주 보는 법과 용어를 쉬운 말로 풀었어."
     idx = head("한밤사주 서재 · 한밤타로", desc, BASE + "seojae.html", "website")
     idx += f'''<main id="main" class="sj">
 <div class="page-h"><p>한밤사주</p><h1>서재</h1><p class="sub">사주를 처음 만나는 밤을 위해, 한 편씩 꽂아 두는 글.</p></div>
