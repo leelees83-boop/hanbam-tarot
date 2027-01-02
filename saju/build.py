@@ -7,7 +7,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "src")
 BASE = "https://hanbamtarot.com/saju/"
 OG_IMG = "https://hanbamtarot.com/assets/share/saju-brand.jpg"
-CSS_V = "5"
+CSS_V = "6"
 LIST = "/saju/"
 HOME_PRELOAD = '<link rel="preload" as="image" type="image/webp" imagesrcset="/assets/saju/gate/page08-760.webp 760w, /assets/saju/gate/page08-1011.webp 1011w, /assets/saju/gate/page08-1400.webp 1400w, /assets/saju/gate/page08-2022.webp 2022w" imagesizes="min(100vw,560px)" fetchpriority="high">\n<link rel="preload" as="image" type="image/webp" media="(max-width:719px)" imagesrcset="/assets/saju/main-m-720.webp 720w, /assets/saju/main-m-1200.webp 1200w" imagesizes="100vw">\n<link rel="preload" as="image" type="image/webp" media="(min-width:720px)" imagesrcset="/assets/saju/main-pc-1280.webp 1280w, /assets/saju/main-pc-1920.webp 1920w, /assets/saju/main-pc-2560.webp 2560w" imagesizes="100vw">\n'
 ORDER = ["saju-palja-first-step", "saju-five-elements", "saju-ten-gods", "saju-ilju-60", "saju-daeun-seun", "saju-compat", "saju-birth-time-unknown", "saju-terms", "saju-when-to-read", "saju-ilju-01-gapja", "saju-ilju-02-eulchuk", "saju-ilju-03-byeongin", "saju-ilju-04-jeongmyo", "saju-ilju-05-mujin", "saju-ilju-06-gisa", "saju-ilju-07-gyeongo", "saju-ilju-08-sinmi", "saju-ilju-09-imsin", "saju-ilju-10-gyeyu", "saju-ilju-11-gapsul", "saju-ilju-12-eulhae", "saju-ilju-13-byeongja", "saju-ilju-14-jeongchuk", "saju-ilju-15-muin", "saju-ilju-16-gimyo", "saju-ilju-17-gyeongjin", "saju-ilju-18-sinsa", "saju-ilju-19-imo", "saju-ilju-20-gyemi", "saju-ilju-21-gapsin", "saju-ilju-22-eulyu", "saju-ilju-23-byeongsul", "saju-ilju-24-jeonghae", "saju-ilju-25-muja", "saju-ilju-26-gichuk", "saju-ilju-27-gyeongin", "saju-ilju-28-sinmyo", "saju-ilju-29-imjin", "saju-ilju-30-gyesa", "saju-ilju-31-gabo", "saju-ilju-32-eulmi", "saju-ilju-33-byeongsin", "saju-ilju-34-jeongyu", "saju-ilju-35-musul", "saju-ilju-36-gihae", "saju-ilju-37-gyeongja", "saju-ilju-38-sinchuk", "saju-ilju-39-imin", "saju-ilju-40-gyemyo", "saju-ilju-41-gapjin", "saju-ilju-42-eulsa", "saju-ilju-43-byeongo", "saju-ilju-44-jeongmi", "saju-ilju-45-musin", "saju-ilju-46-giyu", "saju-ilju-47-gyeongsul", "saju-ilju-48-sinhae", "saju-ilju-49-imja", "saju-ilju-50-gyechuk", "saju-ilju-51-gapin", "saju-ilju-52-eulmyo", "saju-ilju-53-byeongjin", "saju-ilju-54-jeongsa", "saju-ilju-55-muo", "saju-ilju-56-gimi", "saju-ilju-57-gyeongsin", "saju-ilju-58-sinyu", "saju-ilju-59-imsul", "saju-ilju-60-gyehae"]
@@ -60,6 +60,9 @@ def ld_article(meta, url, site, home):
 FREE_SAMPLES = {1, 44}
 LOCK_SVG = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none"/></svg>'
 def lock_cards(page):
+    m0 = re.search(r'<figure class="lg-card sj-gzc"><img src="/assets/saju/cards/(\d\d)\.webp"', page)
+    if m0 and int(m0.group(1)) not in FREE_SAMPLES:  # 일주 글: 잠긴 카드면 키워드 3개도 가림 (원문은 페이지에 안 남김)
+        page = re.sub(r'<div class="lg-kw sj-kw">(.*?)</div>', lambda k: '<div class="lg-kw sj-kw kwlk" aria-label="키워드 잠김">' + '<span>■■</span>' * max(1, k.group(1).count('<span>')) + '</div>', page, count=1)
     def rep(m):
         no = int(m.group(1))
         if no in FREE_SAMPLES: return m.group(0)
