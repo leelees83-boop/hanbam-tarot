@@ -66,6 +66,7 @@
             var pv = u ? (/^naver:/.test(u.uid) ? "naver" : /kakao/.test(((u.providerData || [])[0] || {}).providerId || "") ? "kakao" : "google") : "";
             state.user = u ? { uid: u.uid, name: u.displayName || "", email: u.email || "", provider: pv, test: false, isNew: isNew } : null;
             if (u) migrate(state.user);
+            try { if (window.HB_FREE && HB_FREE.checkAdmin) HB_FREE.checkAdmin(u ? u.uid : ""); } catch (_) {}   /* 01-02 님 "관리자는 전부 열어": 운영자 계정인지 (free.js) */
             if (first) { first = false; done(); }
             emit();
           });

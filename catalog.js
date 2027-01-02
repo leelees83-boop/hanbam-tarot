@@ -22,6 +22,12 @@
        소금별은 님 드라이브 '소금별' 폴더의 뒷면 1장을 표지로. 앞면 78장 들어오면 soon 빼고 view·decks.js 한 줄 추가 */
     { id: "deck_baekya", kind: "deck", name: "백야 덱", desc: "한지 종이극장 · 78장 + 뒷면, 한 번 사면 계속 소장", price: 9800, grant: { decks: ["baekya"] }, badge: "NEW", img: "/assets/packs/baekya/6.webp", view: "/deck-baekya.html" },
     { id: "deck_cinema", kind: "deck", name: "시네마틱 스트리트 덱", desc: "영화 같은 도시 거리 · 78장 + 뒷면, 한 번 사면 계속 소장", price: 9800, grant: { decks: ["cinema"] }, badge: "NEW", img: "/assets/packs/cinema/6.webp", view: "/deck-cinema.html" },
+    /* 01-02 님 "완성덱 14종" 새 5종 + "가격도 전부 커밍순으로": 가격 미정이라 price 없음 (화면엔 Coming soon) */
+    { id: "deck_garden", kind: "deck", name: "한밤의 정원 덱", desc: "꽃 핀 밤 정원 · 78장 + 뒷면, 한 번 사면 계속 소장", priceTbd: true, grant: { decks: ["garden"] }, badge: "NEW", img: "/assets/packs/garden/6.webp", view: "/deck-garden.html" },
+    { id: "deck_retro", kind: "deck", name: "레트로 일러스트 덱", desc: "크림빛 레트로 · 78장 + 뒷면, 한 번 사면 계속 소장", priceTbd: true, grant: { decks: ["retro"] }, badge: "NEW", img: "/assets/packs/retro/6.webp", view: "/deck-retro.html" },
+    { id: "deck_silverfoil", kind: "deck", name: "보라은박 심볼 덱", desc: "은박 상징 선화 · 78장 + 뒷면, 한 번 사면 계속 소장", priceTbd: true, grant: { decks: ["silverfoil"] }, badge: "NEW", img: "/assets/packs/silverfoil/6.webp", view: "/deck-silverfoil.html" },
+    { id: "deck_sfruin", kind: "deck", name: "초현실 SF 폐허 덱", desc: "무너진 미래 도시 · 78장 + 뒷면, 한 번 사면 계속 소장", priceTbd: true, grant: { decks: ["sfruin"] }, badge: "NEW", img: "/assets/packs/sfruin/6.webp", view: "/deck-sfruin.html" },
+    { id: "deck_surreal", kind: "deck", name: "초현실 채색 덱", desc: "꿈 같은 채색 풍경 · 78장 + 뒷면, 한 번 사면 계속 소장", priceTbd: true, grant: { decks: ["surreal"] }, badge: "NEW", img: "/assets/packs/surreal/6.webp", view: "/deck-surreal.html" },
     { id: "deck_romance", kind: "deck", name: "로맨틱 감성 덱", desc: "장미빛 수채화 · 78장 + 뒷면, 한 번 사면 계속 소장", price: 9800, grant: { decks: ["romance"] }, badge: "NEW", img: "/assets/packs/romance/6.webp", view: "/deck-romance.html" },
     { id: "deck_sogeum", kind: "deck", name: "소금별 덱", desc: "소금 결정 행성 · 78장 + 뒷면, 한 번 사면 계속 소장", price: 2500, dalPrice: 25, grant: { decks: ["sogeum"] }, badge: "NEW", img: "/assets/packs/sogeum/6.webp", view: "/deck-sogeum.html" },
     { id: "deck_purple", kind: "deck", name: "자정의 은선 덱", desc: "78장 + 뒷면, 한 번 사면 계속 소장", price: 2500, dalPrice: 25, grant: { decks: ["purple"] }, badge: "NEW", img: "/assets/packs/purple/6.webp", view: "/deck-purple.html" },

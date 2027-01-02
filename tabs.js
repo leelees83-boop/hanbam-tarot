@@ -38,7 +38,7 @@
       if (h === "cards") return "cards";
       return "my";
     }
-    if (/\/(calendar|deck-79|deck-dalbit|deck-hanbam|deck-mimiel|deck-fantasy|deck-purple|deck-dark|deck-baekya|deck-sogeum|deck-romance|deck-cinema|guide)\.html$/.test(p)) return "my";
+    if (/\/(calendar|deck-79|deck-dalbit|deck-hanbam|deck-mimiel|deck-fantasy|deck-purple|deck-dark|deck-baekya|deck-sogeum|deck-romance|deck-cinema|deck-garden|deck-retro|deck-silverfoil|deck-sfruin|deck-surreal|guide)\.html$/.test(p)) return "my";
     return "";
   }
   function mark() {
@@ -85,7 +85,7 @@
     function put() { if (++n < 2 || a.dataset.k !== key) return; a.innerHTML = '<i><img src="' + f + '" alt="" width="64" height="96"><img class="b" src="' + b + '" alt="" width="64" height="96"></i>' + (EQI[m] ? '<b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + EQI[m] + "</svg></b>" : ""); }
     [f, b].forEach(function (u) { var im = new Image(); im.onload = im.onerror = function () { (im.decode ? im.decode().catch(function () {}) : Promise.resolve()).then(put); }; im.src = u; });
   }
-  if (window.HB_DECKS) eq(); else if (!onSaju && document.querySelector(".hn .hn-dal")) { var dk = document.createElement("script"); dk.src = B + "decks.js?v=8"; dk.onload = eq; document.head.appendChild(dk); }
+  if (window.HB_DECKS) eq(); else if (!onSaju && document.querySelector(".hn .hn-dal")) { var dk = document.createElement("script"); dk.src = B + "decks.js?v=9"; dk.onload = eq; document.head.appendChild(dk); }
   addEventListener("hb:deck", eq);
   addEventListener("storage", function (e) { if (e.key && e.key.indexOf("mtDeck") === 0) eq(); });
   window.HNav = { mark: mark, dal: dal, eq: eq };

@@ -31,6 +31,7 @@
       var item = MT_CATALOG.get(itemId), u = MTAuth.user();
       if (!item) throw new Error("없는 상품이야.");
       if (!u) throw new Error("로그인이 먼저야.");
+      if (!(item.price > 0)) throw new Error("아직 가격이 정해지지 않았어.");   /* 01-02 가격 미정(Coming soon) 상품은 주문 안 만듦 */
       var o = { orderId: newOrderId(), itemId: item.id, amount: item.price, uid: u.uid, at: Date.now(), status: "ready" };
       lsSet("mt.order." + o.orderId, o);
       return o;

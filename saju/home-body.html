@@ -39,7 +39,7 @@
 <p class="sf-ai">이 풀이는 AI가 만든 참고용</p>
 <script>/* 01-02 오늘 한 줄: 오늘 운세 화면의 오늘 카드 그림·이름을 그대로 보여 줌 */(function(){var b=document.getElementById("sfToday"),im=document.getElementById("svTimg"),nm=document.getElementById("svTname");if(!b)return;function f(){var i=[].filter.call(b.querySelectorAll("img"),function(x){return /\/assets\/saju\/cards\/\d\d\.webp/.test(x.getAttribute("src")||"")})[0],h=b.querySelector("h3");if(i&&im.getAttribute("src")!==i.getAttribute("src"))im.src=i.getAttribute("src");if(h)nm.textContent=h.textContent.trim()}f();new MutationObserver(f).observe(b,{childList:true,subtree:true})})()</script>
 </main>
-<script src="/config.js?v=8" defer></script><script src="/dalcore.js?v=10" defer></script><script src="/dal.js?v=16" defer></script><script src="/auth.js?v=11" defer></script>
+<script src="/config.js?v=8" defer></script><script src="/dalcore.js?v=10" defer></script><script src="/dal.js?v=16" defer></script><script src="/auth.js?v=12" defer></script>
 <script type="module" src="/saju/home-ui.js?v=23"></script>
 <script type="module" src="/saju/dial-ui.js?v=4"></script>
 <script type="module" src="/saju/flow-ui.js?v=11"></script>

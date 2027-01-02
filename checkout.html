@@ -35,10 +35,10 @@
 </main>
 <script src="config.js?v=8"></script>
 <script src="dalcore.js?v=10"></script><script src="dal.js?v=16"></script>
-<script src="catalog.js?v=34"></script>
+<script src="catalog.js?v=35"></script>
 <script src="/store.js?v=5"></script>
-<script src="auth.js?v=11"></script>
-<script src="pay.js?v=6"></script>
+<script src="auth.js?v=12"></script>
+<script src="pay.js?v=7"></script>
 <script>
 (function(){
 var mounted=false,q=new URLSearchParams(location.search),item=MT_CATALOG.get(q.get("item")),msg=document.getElementById("msg"),btn=document.getElementById("pay");
@@ -46,13 +46,14 @@ function say(t){msg.textContent=t}
 if(!item){document.getElementById("sum").innerHTML='<p>없는 상품이야. <a href="menu.html#shop">상점으로</a></p>';return}
 /* 테두리·카드 뒷면은 달파편 결제라 여기(원화 결제)로 들어오면 안 됨: 상점으로 돌려보냄 */
 if(item.dalPrice!=null||item.soon){location.replace("menu.html#shop");return}
-document.getElementById("lawItem").textContent=item.name+" · "+MTPay.won(item.price)+" (부가세 포함)";
+function PR(x){return x.kind==="deck"&&!x.base||x.priceTbd?"Coming soon":MTPay.won(x.price)} /* 01-02 님 "가격도 전부 커밍순으로" */
+document.getElementById("lawItem").textContent=item.name+" · "+PR(item)+(item.kind==="deck"?"":" (부가세 포함)");
 /* 01-02 님 지시 P1: 정식 결제 전엔 결제창을 띄우지 않음 */
-if(!MTPay.open()){document.getElementById("sum").innerHTML='<div class="row"><div><b>'+item.name+'</b><br><small>정식 결제를 준비하고 있어</small></div><b>'+MTPay.won(item.price)+'</b></div>';btn.textContent="준비 중";return}
+if(!MTPay.open()){document.getElementById("sum").innerHTML='<div class="row"><div><b>'+item.name+'</b><br><small>정식 결제를 준비하고 있어</small></div><b>'+PR(item)+'</b></div>';btn.textContent="준비 중";return}
 MTAuth.ready.then(function(){
  if(!MTAuth.user()){location.replace("menu.html?login=1#shop");return}
  var o=MTPay.createOrder(item.id);
- document.getElementById("sum").innerHTML='<div class="row"><div><b>'+item.name+'</b><br><small>'+MT_CATALOG.kinds[item.kind]+' · 주문번호 '+o.orderId+'</small></div><b>'+MTPay.won(item.price)+'</b></div>';
+ document.getElementById("sum").innerHTML='<div class="row"><div><b>'+item.name+'</b><br><small>'+MT_CATALOG.kinds[item.kind]+' · 주문번호 '+o.orderId+'</small></div><b>'+PR(item)+'</b></div>';
  var dal=item.kind==="dal",ok=document.getElementById("dalOk");if(dal){document.getElementById("dalNote").hidden=false;btn.textContent="달 채우기";ok.addEventListener("change",function(){btn.disabled=!(mounted&&ok.checked)})}
  return MTPay.mount(o,{methods:"#methods",agreement:"#agreement"}).then(function(){mounted=true;btn.disabled=dal&&!ok.checked});
 }).catch(function(e){say("결제창을 못 띄웠어: "+(e&&e.message||e))});

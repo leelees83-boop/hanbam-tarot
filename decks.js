@@ -18,7 +18,13 @@
     /* 01-01 님 "신규덱 2개 올려" + "둘다 9800원": 드라이브 '로맨틱 감성 타로 WebP' 78장+뒷면 그대로, 사이트 카드 순서로 번호 맞춤 */
     { id: "romance", name: "로맨틱 감성", added: "2027-01-01a", desc: "장미빛 수채화 속 연인들", art: [6, 25] },
     /* 01-02 님 "덱붙이기시작 신규덱2개": 드라이브 '시네마틱 스트리트 타로' WebP 640×960 78장+뒷면 그대로, 사이트 카드 순서로 번호 맞춤 (9,800원) */
-    { id: "cinema", name: "시네마틱 스트리트", added: "2027-01-02a", desc: "노을빛 도시 거리의 영화 같은 장면", art: [6, 19] }
+    { id: "cinema", name: "시네마틱 스트리트", added: "2027-01-02a", desc: "노을빛 도시 거리의 영화 같은 장면", art: [6, 19] },
+    /* 01-02 님 "완성덱 14종 구글 드라이브 저장 완료": 아직 사이트에 없던 5종. 드라이브 WebP 640×960 78장+뒷면 그대로, 사이트 카드 순서로 번호 맞춤. 가격 미정(Coming soon) */
+    { id: "garden", name: "한밤의 정원", added: "2027-01-02b", desc: "꽃 핀 밤 정원의 수채 그림", art: [6, 19] },
+    { id: "retro", name: "레트로 일러스트", added: "2027-01-02c", desc: "크림빛 테두리의 레트로 일러스트", art: [6, 19] },
+    { id: "silverfoil", name: "보라은박 심볼", added: "2027-01-02d", desc: "보랏빛 바탕에 은박 상징 선화", art: [6, 19] },
+    { id: "sfruin", name: "초현실 SF 폐허", added: "2027-01-02e", desc: "무너진 미래 도시 속 사람들", art: [6, 19] },
+    { id: "surreal", name: "초현실 채색", added: "2027-01-02f", desc: "꿈 같은 풍경을 진하게 채색한 그림", art: [6, 19] }
   ];
   L.sort(function (a, b) { return a.added < b.added ? 1 : a.added > b.added ? -1 : 0; });
   var by = {}; L.forEach(function (d, i) { d.dir = "/assets/packs/" + d.id + "/"; d.isNew = i === 0; by[d.id] = d; });
@@ -27,7 +33,9 @@
   var NEW = L[0].id, DEF = (L.filter(function (d) { return d.base; })[0] || L[0]).id, ids = L.map(function (d) { return d.id; });
   /* 01-02 님 "2는 잠가": 안 산 유료 덱은 뽑기·장착에 못 씀 (덱 페이지 구경은 그대로). 보유 목록은 auth.js 가 이용권을 읽을 때마다 mtOwnDecks 에 적어 둠 */
   function mine() { var a = []; try { a = JSON.parse(g("mtOwnDecks") || "[]") || []; } catch (e) { a = []; } return a; }
-  function owned(id) { return id === DEF || (!!by[id] && mine().indexOf(id) >= 0); }
+  /* 01-02 님 "관리자는 전부 열어": 운영자 계정(free.js HB_FREE.admin)이면 모든 덱 */
+  function adm() { try { return !!(window.HB_FREE && HB_FREE.admin && HB_FREE.admin()); } catch (e) { return false; } }
+  function owned(id) { return id === DEF || (!!by[id] && (adm() || mine().indexOf(id) >= 0)); }
   /* 12-27 님 "카드장착은 내메뉴에서 선택한거 랜덤 /로테이션": 장착 방식 3가지
      pick = 고른 덱 하나 / random = 뽑을 때마다 무작위(바로 전과 다른 덱) / rotate = 뽑을 때마다 목록 순서대로 다음 덱
      random·rotate 는 다음에 쓸 덱을 mtDeckNow 에 미리 정해 둬서, 위쪽 장착 카드와 실제 뽑기가 항상 같음 */

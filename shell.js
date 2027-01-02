@@ -88,6 +88,9 @@
   /* 친구 초대: 링크로 가입한 친구 +10, 그 친구가 처음 뽑으면 나 +5 (서버 확인 붙기 전까지는 기록만 쌓임) */
   /* 관리자 패널 없음 (01-02 님 지시 P0: 관리자 일은 서버에서만) */
   function adminCard() { return ""; }
+  /* 01-02 님 "관리자는 전부 열어 3장7장도 열고": 운영자 계정(free.js HB_FREE.admin)이면 달파편을 안 쓰고 바로 펼침. 달파편을 주지는 않음 */
+  function isAdm() { try { return !!(window.HB_FREE && HB_FREE.admin && HB_FREE.admin()); } catch (_) { return false; } }
+  function admSpend(type) { return isAdm() ? Promise.resolve({ ok: true, type: type, paid: 0, free: 0, n: 0, cells: 0, ts: Date.now(), adm: 1 }) : DS.spendAsync(type); }
   function inviteCard() {
     var u = window.MTAuth && MTAuth.user(), link = u && DS && DS.invite ? DS.invite.link(u.uid) : "";
     return '<div class="card invite"><b>친구 초대하고 달 받기</b><p class="sub" style="margin:4px 0 10px">내 링크로 친구가 가입하면 친구에게 ' + moonSvg(0.32, MCOL[0], 14) + (DS ? DS.INVITE_JOIN : 10) + '개, 그 친구가 카드를 처음 뽑으면 나에게 ' + moonSvg(0.32, MCOL[0], 14) + (DS ? DS.INVITE_INVITER : 5) + '개. 같은 친구는 한 번만, 내 계정끼리는 안 돼.</p>' +
@@ -178,7 +181,7 @@
     terms: ["Terms", "약관", "doc", "soft"], tos: ["Terms of Use", "이용약관", "doc", "soft"], privacy: ["Privacy", "개인정보처리방침", "shield", "soft"],
     draw: ["Draw", "오늘 밤 카드 뽑기", "fan", "deep"], fill: ["Moonlight", "달빛 채우기", "full", "money"], me: ["Me", "나의 밤", "me", "gen"],
     d_dalbit: ["Golden Night", "황금 달밤", "", "moon", "dalbit"], d_hanbam: ["Violet Letter", "보랏빛 연서", "", "gen", "hanbam"],
-    d_mimiel: ["Lily Court", "백합 궁정", "", "money", "mimiel"], d_fantasy: ["Starlit Tale", "별빛 동화", "", "love", "fantasy"], d_purple: ["Silver Midnight", "자정의 은선", "", "deep", "purple"], d_dark: ["Dusk Kingdom", "그믐 왕국", "", "soft", "dark"], d_baekya: ["White Night", "백야", "", "soft", "baekya"], d_romance: ["Romantic Rose", "로맨틱 감성", "", "love", "romance"], d_cinema: ["Cinematic Street", "시네마틱 스트리트", "", "deep", "cinema"], d_sogeum: ["Salt Star", "소금별", "", "love", "sogeum"], d_basic: ["Classic", "기본 덱", "", "soft", "basic"]
+    d_mimiel: ["Lily Court", "백합 궁정", "", "money", "mimiel"], d_fantasy: ["Starlit Tale", "별빛 동화", "", "love", "fantasy"], d_purple: ["Silver Midnight", "자정의 은선", "", "deep", "purple"], d_dark: ["Dusk Kingdom", "그믐 왕국", "", "soft", "dark"], d_baekya: ["White Night", "백야", "", "soft", "baekya"], d_romance: ["Romantic Rose", "로맨틱 감성", "", "love", "romance"], d_cinema: ["Cinematic Street", "시네마틱 스트리트", "", "deep", "cinema"], d_garden: ["Midnight Garden", "한밤의 정원", "", "love", "garden"], d_retro: ["Retro Interlude", "레트로 일러스트", "", "soft", "retro"], d_silverfoil: ["Violet Foil", "보라은박 심볼", "", "deep", "silverfoil"], d_sfruin: ["Surreal Ruins", "초현실 SF 폐허", "", "gen", "sfruin"], d_surreal: ["Surreal Color", "초현실 채색", "", "love", "surreal"], d_sogeum: ["Salt Star", "소금별", "", "love", "sogeum"], d_basic: ["Classic", "기본 덱", "", "soft", "basic"]
   };
   /* 2026-12-26 대표님이 드라이브에 올린 메뉴 카드 그림(한밤타로 메뉴 카드 3종 WebP): 글씨가 그림에 들어 있어서 그림만 보여 줌.
      스타일 3종: moonlib(01 달빛서재)·dawn(02 새벽편지)·garden(03 꿈의정원). 바꾸려면 MSTYLE만 바꾸면 됨. */
@@ -359,11 +362,11 @@
     shop: function () {
       var kinds = [["all", "전체"]].concat(Object.keys(MT_CATALOG.kinds).filter(function (k) { return k !== "dal"; }).map(function (k) { return [k, MT_CATALOG.kinds[k]]; }));
       var items = MT_CATALOG.items.filter(function (x) { return x.kind !== "dal" && (shopKind === "all" || x.kind === shopKind); });
-      return pages.dal() + xcard("new", '<h2 id="deco">나만의 밤 꾸미기</h2><p class="sub" style="margin:2px 0 10px">황금 달밤은 기본 덱이라 처음부터 곁에 있어. 그믐 왕국·백야·로맨틱 감성·시네마틱 스트리트 덱은 원화로, 나머지 덱과 테두리·카드 뒷면은 유료 달파편으로 얻어(무료 달파편은 리딩 전용). 한 번 들이면 계속 곁에 남아.</p>' +
+      return pages.dal() + xcard("new", '<h2 id="deco">나만의 밤 꾸미기</h2><p class="sub" style="margin:2px 0 10px">황금 달밤은 기본 덱이라 처음부터 곁에 있어. 다른 덱 가격은 곧 알려 줄게(Coming soon). 테두리·카드 뒷면은 유료 달파편으로 얻어(무료 달파편은 리딩 전용). 한 번 들이면 계속 곁에 남아.</p>' +
         '<div class="chips">' + kinds.map(function (k) { return '<button class="pill' + (k[0] === shopKind ? " on" : "") + '" data-kind="' + k[0] + '">' + k[1] + '</button>'; }).join("") + '</div>') +
         lawLine() + '<div class="grid">' + items.map(function (x) {
           var own = owned(x), useDal = x.dalPrice != null;
-          return '<div class="it">' + (x.badge ? '<span class="bd">' + esc(x.badge) + '</span>' : "") + (x.img && x.under ? '<span style="position:relative;display:block;width:100%;aspect-ratio:2/3;border-radius:10px;background:#2a1750;overflow:hidden;margin-bottom:4px"><img src="' + x.under + '" alt="" loading="lazy" style="position:absolute;left:5%;top:4%;width:90%;height:92%;object-fit:cover;border-radius:4px"><img src="' + x.img + '" alt="' + esc(x.name) + '" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%"></span>' : x.soon && !x.img ? '<span class="soon-cv" aria-hidden="true"><i></i><b>' + esc(x.cvk || x.name.replace(/ 덱$/, "")) + '</b><small>' + esc(x.cve || "") + '</small></span>' : x.img ? '<img class="thumb" src="' + x.img + '" alt="' + esc(x.name) + '" width="640" height="960" style="width:100%;height:auto;aspect-ratio:2/3;object-fit:cover" loading="lazy">' : "") + '<span class="k">' + MT_CATALOG.kinds[x.kind] + '</span><span class="n">' + esc(x.name) + '</span><span class="d">' + esc(x.desc) + '</span><span class="p">' + (x.base ? '기본 제공' : useDal ? dn(x.dalPrice) + ' 달파편' : MTPay.won(x.price)) + '</span>' + (x.view ? '<a class="d" href="' + x.view + '" style="text-decoration:underline">카드 전체 보기</a>' : "") +
+          return '<div class="it">' + (x.badge ? '<span class="bd">' + esc(x.badge) + '</span>' : "") + (x.img && x.under ? '<span style="position:relative;display:block;width:100%;aspect-ratio:2/3;border-radius:10px;background:#2a1750;overflow:hidden;margin-bottom:4px"><img src="' + x.under + '" alt="" loading="lazy" style="position:absolute;left:5%;top:4%;width:90%;height:92%;object-fit:cover;border-radius:4px"><img src="' + x.img + '" alt="' + esc(x.name) + '" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%"></span>' : x.soon && !x.img ? '<span class="soon-cv" aria-hidden="true"><i></i><b>' + esc(x.cvk || x.name.replace(/ 덱$/, "")) + '</b><small>' + esc(x.cve || "") + '</small></span>' : x.img ? '<img class="thumb" src="' + x.img + '" alt="' + esc(x.name) + '" width="640" height="960" style="width:100%;height:auto;aspect-ratio:2/3;object-fit:cover" loading="lazy">' : "") + '<span class="k">' + MT_CATALOG.kinds[x.kind] + '</span><span class="n">' + esc(x.name) + '</span><span class="d">' + esc(x.desc) + '</span><span class="p">' + (x.base ? '기본 제공' : x.kind === "deck" || x.priceTbd ? 'Coming soon' : useDal ? dn(x.dalPrice) + ' 달파편' : MTPay.won(x.price)) + '</span>' + (x.view ? '<a class="d" href="' + x.view + '" style="text-decoration:underline">카드 전체 보기</a>' : "") +
             (own ? '<span class="own">' + (x.base ? '기본 덱 · 보유 중' : '보유 중') + '</span>' : x.soon ? '<button class="btn buy" type="button" disabled aria-disabled="true">곧 출시</button>' : !payOpen() ? soonBtn("buy") : useDal
               ? '<button class="btn buy" data-buy="' + x.id + '"' + (confirmDal === x.id ? ' data-confirm="1"' : '') + '>' + (confirmDal === x.id ? '유료 ' + dn(x.dalPrice) + '개 내고 얻기' : '유료 달파편으로 얻기') + '</button>'
               : '<button class="btn buy" data-buy="' + x.id + '">' + (x.kind === "dal" ? "달 채우기" : "구매") + '</button>') + '</div>';
@@ -585,10 +588,10 @@
     if (t.dataset.qx) { qOpen = ""; render(); return; }
     if (t.dataset.qgo) {
       var qq = qById(t.dataset.qgo); if (!qq || !DS) return;
-      if (!DS.canPay("light")) { toast("달빛이 모자라요"); location.hash = "#dal"; return; }
+      if (!isAdm() && !DS.canPay("light")) { toast("달빛이 모자라요"); location.hash = "#dal"; return; }
       if (t.disabled) return; t.disabled = true;
       try { sessionStorage.setItem("mt.sit", ""); } catch (_) {}
-      DS.spendAsync("light").then(function (r) {
+      admSpend("light").then(function (r) {
         t.disabled = false;
         if (!r || !r.ok) { toast(r && r.error && !r.need ? "지금은 펼칠 수 없어. 잠시 뒤에 다시 해 줘" : "달빛이 모자라요"); if (r && r.need) location.hash = "#dal"; render(); return; }
         var qc0 = qcatOf(qq[1]); r.qid = qq[0]; r.q = qq[2]; r.cat = qc0[1]; r.qc = qc0[2];
@@ -601,7 +604,7 @@
       if (!DS) return;
       if (t.disabled) return; t.disabled = true;
       try { sessionStorage.setItem("mt.sit", t.dataset.sit || ""); } catch (_) {}
-      DS.spendAsync(t.dataset.read).then(function (r) {
+      admSpend(t.dataset.read).then(function (r) {
         t.disabled = false;
         if (!r || !r.ok) { toast(r && r.error && !r.need ? "지금은 펼칠 수 없어. 잠시 뒤에 다시 해 줘" : "달빛이 모자라요"); if (r && r.need) location.hash = "#dal"; render(); return; }
         try { sessionStorage.setItem("mt.reading", JSON.stringify(r)); } catch (_) {}
