@@ -1,0 +1,24 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>점검 · 전체</title>
+<style>body{font:12px/1.45 monospace;margin:8px;background:#fff;color:#000}iframe{border:1px solid #999;height:760px;vertical-align:top}#out{white-space:pre-wrap}</style></head><body>
+<p>점검용 (라이브 아님): 페이지마다 가로 넘침 · 안 뜬 그림 · 404 파일 · 스크립트 오류를 적어.</p>
+<div id="out">점검 중…</div><div id="box"></div>
+<script>
+(function(){
+  var qs=new URLSearchParams(location.search),W=+(qs.get('w')||360),pages=(qs.get('p')||'/').split(','),wait=+(qs.get('t')||3500),out=document.getElementById('out'),res=[],sum={ov:0,img:0,net:0,err:0};
+  function sel(e){var s=e.tagName.toLowerCase();if(e.id)s+='#'+e.id;if(e.className&&typeof e.className==='string')s+='.'+e.className.trim().split(/\s+/).slice(0,2).join('.');return s}
+  function check(url,done){
+    var f=document.createElement('iframe');f.width=W;f.src=url;document.getElementById('box').appendChild(f);
+    var errs=[],hooked=null;
+    var iv=setInterval(function(){try{var w=f.contentWindow;if(w&&w!==hooked&&w.location.href!=='about:blank'){hooked=w;w.addEventListener('error',function(e){if(e.message)errs.push('JS '+e.message+' @'+(e.filename||'').split('/').pop()+':'+e.lineno)},true);w.addEventListener('unhandledrejection',function(e){errs.push('Promise '+String(e.reason&&e.reason.message||e.reason).slice(0,120))});var ce=w.console.error;w.console.error=function(){errs.push('console '+[].map.call(arguments,String).join(' ').slice(0,140));return ce.apply(this,arguments)}}}catch(_){}},5);
+    f.onload=function(){setTimeout(function(){clearInterval(iv);var w=f.contentWindow,d=f.contentDocument,de=d.documentElement,ov=[],bad=[],net=[];
+      d.querySelectorAll('body *').forEach(function(e){var r=e.getBoundingClientRect();if(r.width&&r.right>W+1){var cs=w.getComputedStyle(e);var p=e.parentElement,pr=p?p.getBoundingClientRect():null;var clip=false;for(var a=e.parentElement;a&&a!==d.body;a=a.parentElement){var o=w.getComputedStyle(a).overflowX;if(o==='auto'||o==='scroll'||o==='hidden'||o==='clip'){clip=true;break}}if(!clip&&cs.position!=='fixed'&&(!pr||pr.right<=W+1))ov.push(sel(e)+' right='+Math.round(r.right)+' "'+(e.textContent||'').trim().slice(0,24)+'"')}});
+      d.querySelectorAll('img').forEach(function(i){if(i.complete&&i.currentSrc&&i.naturalWidth===0&&i.loading!=='lazy')bad.push(i.currentSrc.replace(location.origin,''))});
+      try{w.performance.getEntriesByType('resource').forEach(function(e){if(e.responseStatus>=400)net.push(e.responseStatus+' '+e.name.replace(location.origin,''))})}catch(_){}
+      if(w.performance.getEntriesByType('navigation')[0]){var n=w.performance.getEntriesByType('navigation')[0];if(n.responseStatus>=400)net.unshift('PAGE '+n.responseStatus)}
+      sum.ov+=ov.length;sum.img+=bad.length;sum.net+=net.length;sum.err+=errs.length;
+      var lines=[];if(de.scrollWidth>W+1)lines.push('scrollWidth='+de.scrollWidth);ov.slice(0,8).forEach(function(x){lines.push('넘침 '+x)});bad.forEach(function(x){lines.push('그림 안 뜸 '+x)});net.forEach(function(x){lines.push('파일 '+x)});errs.slice(0,6).forEach(function(x){lines.push(x)});
+      res.push(url+' @'+W+'  '+(lines.length?'\n  '+lines.join('\n  '):'OK'));out.textContent=res.join('\n');f.remove();done();},wait)};
+  }
+  (function next(i){if(i>=pages.length){out.textContent=res.join('\n')+'\n\n끝 · 넘침 '+sum.ov+' · 그림 '+sum.img+' · 파일 '+sum.net+' · 오류 '+sum.err;return}check(pages[i],function(){next(i+1)})})(0);
+})();
+</script></body></html>
