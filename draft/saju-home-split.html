@@ -1,0 +1,53 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1"><meta name="robots" content="noindex,nofollow"><title>시안 · 사주 첫 화면 나누기</title>
+<link rel="preload" href="/assets/fonts/gowun-batang/gb-400-118.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/gowun-batang/gb-700-118.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/gowun-batang.css?v=1">
+<style>
+:root{--ink:#2A2130;--dim:#5F5245;--brass:#7E5A1F;--paper:#FBF5E7;--card:#FFFDF6;--line:#E3D3AE;--wood:#5F8F5B;--fire:#A9668A;--earth:#B58D45;--metal:#7F8290;--water:#4C6C93}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Gowun Batang",serif}
+h1{font-size:22px;margin:0;padding:18px 16px 4px}p.s{margin:0 16px 14px;color:var(--dim);font-size:14px;line-height:1.5}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 12px 24px;align-items:start}
+.col{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 8px 12px}
+.col h2{font-size:15px;margin:2px 4px 2px;color:var(--brass)}.col .sub{font-size:11px;color:var(--dim);margin:0 4px 8px}
+.b{border-radius:8px;margin:0 0 5px;padding:6px 8px;font-size:12px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:6px;overflow:hidden}
+.b small{font-weight:400;opacity:.85;font-size:10px;white-space:nowrap}
+.dial{background:var(--earth)}.today{background:var(--fire)}.month{background:var(--water)}.flow{background:var(--wood)}.year{background:#8E6A3A}.menu{background:var(--metal)}.read{background:#9C8B74}.trust{background:#C9B89A;color:#3a2f22}
+.b.out{opacity:.28;outline:2px dashed rgba(0,0,0,.35);outline-offset:-2px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0 0 5px}.tiles i{display:block;aspect-ratio:1;border-radius:7px;background:#ECE3CD;border:1px solid var(--line);font-style:normal;font-size:9px;display:grid;place-items:center;text-align:center;line-height:1.1;padding:2px}
+.arrow{font-size:11px;color:var(--brass);margin:6px 4px 0;line-height:1.4}
+.sum{margin:0 12px 24px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.6}
+.sum b{color:var(--brass)}
+@media(min-width:1100px){body{font-size:18px}h1{font-size:34px;max-width:1200px;margin:0 auto}p.s{max-width:1200px;margin:0 auto 18px}.cols{max-width:1200px;margin:0 auto}.b{font-size:15px;padding:9px 12px}.b small{font-size:12px}.sum{max-width:1176px;margin:0 auto 30px}}
+</style></head><body>
+<h1>사주 첫 화면 나누기 시안</h1>
+<p class="s">폰(375px)에서 지금 첫 화면은 <b>8.2화면</b> 길이야. 나누면 홈은 <b>약 2.3화면</b>으로 줄어. 블록 높이는 실제 잰 값에 맞춰 그렸어.</p>
+<div class="cols">
+  <div class="col"><h2>지금 · 홈</h2><p class="sub">6,205px · 8.2화면</p>
+    <div class="b dial" style="height:107px">다이얼 입력<small>1,075</small></div>
+    <div class="b today" style="height:39px">오늘의 일진 카드<small>392</small></div>
+    <div class="b month" style="height:137px">이번 달 카드·달력·12개월<small>1,366</small></div>
+    <div class="b flow" style="height:26px">흐름 그래프<small>255</small></div>
+    <div class="b year" style="height:53px">2027 카드·열두 달<small>533</small></div>
+    <div class="b menu" style="height:133px">메뉴 6묶음<small>1,326</small></div>
+    <div class="b read" style="height:34px">서재에서 읽기<small>339</small></div>
+    <div class="b trust" style="height:18px">광고 0·약속<small>134</small></div>
+  </div>
+  <div class="col"><h2>바꾼 뒤 · 홈</h2><p class="sub">약 1,750px · 2.3화면</p>
+    <div class="b dial" style="height:107px">다이얼 입력 (그대로)<small>1,075</small></div>
+    <div class="b today" style="height:16px">오늘 카드 한 줄 → 오늘 운세로<small>~140</small></div>
+    <div class="tiles"><i>오늘</i><i>내일</i><i>날짜</i><i>정통 사주</i><i>만세력</i><i>오행</i><i>대운·세운</i><i>신년운세</i><i>토정비결</i><i>연인 궁합</i><i>친구 궁합</i><i>이사 날짜</i><i>좋은 날</i><i>행운 숫자</i><i>꿈 풀이</i><i>내 기록</i></div>
+    <div class="b trust" style="height:10px">광고 0 한 줄<small>~50</small></div>
+    <p class="arrow">메뉴 6묶음 제목을 없애고 그림 타일 16개 한 판(4칸 × 4줄)으로</p>
+  </div>
+  <div class="col"><h2>다른 메뉴로 옮김</h2><p class="sub">아래 탭·타일에서 열림</p>
+    <div class="b today">오늘 카드 크게<small>오늘 운세 탭</small></div>
+    <div class="b month">이번 달 달력·일 상세<small>오늘 운세 탭</small></div>
+    <div class="b flow">흐름 그래프<small>오늘 운세 탭</small></div>
+    <div class="b month out">12개월 미리보기<small>접어 두기</small></div>
+    <div class="b year">2027 카드·열두 달<small>신년운세 타일</small></div>
+    <div class="b read">서재에서 읽기<small>서재 탭만</small></div>
+    <div class="b trust">약속 3줄<small>마이 · 약관 옆</small></div>
+    <p class="arrow">'오늘 운세' 탭은 지금 홈 가운데로 내려가기만 해서, 따로 한 화면으로 만들어</p>
+  </div>
+</div>
+<div class="sum"><b>홈:</b> 다이얼 → 오늘 카드 한 줄 → 메뉴 타일 한 판 → 끝.<br><b>오늘 운세 탭:</b> 오늘 카드 · 이번 달 달력 · 흐름 그래프.<br><b>신년운세 타일:</b> 2027 카드와 열두 달.<br>계산·풀이 엔진은 손대지 않고 자리만 옮겨.</div>
+</body></html>
