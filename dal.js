@@ -162,34 +162,19 @@
     resetTest: function () { if (!isTest() || remote()) return false; lsSet(KEY, K.blank(Date.now())); return true; }
   };
   function fire() { try { window.dispatchEvent(new CustomEvent("mt:dal-sync")); } catch (e) {} }
-  /* ── 관리자(님) 모드 ── 12-30 님 "관리자 테스트 하게해줘" → 님 구글 계정으로 로그인했을 때만 켜짐 (예전 ?free=1 은 12-29에 지움, 주소로는 못 켬)
-     · 확인: Firebase 구글 로그인 + 이메일 확인됨 + 이메일 SHA-256 이 아래 값과 같을 때. 코드엔 이메일 대신 이 값만 둠
-     · 로그인 화면이 없는 페이지(moon.html 등)는 로그인 페이지에서 확인해 둔 표시(mt.adm.v1)를 씀
-     · 이 기기 시험 지갑만 바꿈. 서버 지갑(dalApi)이 붙으면 자동으로 꺼짐. 로그아웃하거나 다른 계정이면 꺼지고 시험 달파편은 0으로 */
-  var ADMIN_DAL = 10000, AKEY = "mt.adm.v1", ADMIN_H = "9d9c2e6d01f963ad44475e24481c91ba55892cae15444a25c374d7a19451a64a";
-  try { localStorage.removeItem("mt.nolimit"); } catch (e) {}
-  function adminOn() { var a = lsGet(AKEY, null); return !!(a && a.ok && a.h === ADMIN_H) && !cfg().dalApi; }
+  /* ── 관리자 모드: 01-02 님 작업지시서(출시 전 보안)로 꺼냄 ──
+     예전엔 님 계정 이메일의 해시값과 시험 달파편 수가 이 파일에 들어 있어 누구나 볼 수 있었어. 둘 다 지움.
+     이제 관리자 모드는 항상 꺼져 있고, 예전에 켜 둔 기기의 시험 달파편(adminInit)은 처음 열 때 0으로 돌아가.
+     시험이 필요하면 서버(관리자 권한)에서 하도록 바꿀 것 */
+  var AKEY = "mt.adm.v1";
+  try { localStorage.removeItem("mt.nolimit"); localStorage.removeItem(AKEY); } catch (e) {}
+  function adminOn() { return false; }
   function admReset() { var s = lsGet(KEY, null); if (s && s.adminInit) { s.paid = 0; delete s.adminInit; lsSet(KEY, s); } }
-  function admSet(on, uid) {
-    var was = adminOn();
-    if (on) { lsSet(AKEY, { ok: 1, h: ADMIN_H, uid: uid, at: Date.now() }); try { var s0 = loadLocal(); if (!s0.adminInit) { s0.paid = Math.max(s0.paid, ADMIN_DAL); s0.adminInit = Date.now(); save(s0); } } catch (e) {} }
-    else { try { localStorage.removeItem(AKEY); } catch (e) {} admReset(); }
-    if (was !== adminOn()) { fire(); try { window.dispatchEvent(new CustomEvent("mt:admin", { detail: adminOn() })); } catch (e) {} }
-  }
-  function sha256(t) {
-    if (!(window.crypto && crypto.subtle && window.TextEncoder)) return Promise.resolve("");
-    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); });
-  }
-  function admCheck(u) {
-    var cu = null; try { cu = window.firebase && firebase.auth && firebase.auth().currentUser; } catch (e) {}
-    if (!u || u.test || !cu || !cu.emailVerified || !cu.email || cu.uid !== u.uid) { admSet(false); return; }
-    sha256(String(cu.email).trim().toLowerCase()).then(function (h) { admSet(h === ADMIN_H, cu.uid); }, function () { admSet(false); });
-  }
-  if (!adminOn()) admReset(); else try { var sA = loadLocal(); if (!sA.adminInit) { sA.paid = Math.max(sA.paid, ADMIN_DAL); sA.adminInit = Date.now(); save(sA); } } catch (e) {}
+  admReset();
   D.admin = {
     on: adminOn,
     ok: function () { return adminOn() && !remote(); },
-    fill: function (n) { if (!D.admin.ok()) return false; var s = loadLocal(); s.paid = n == null ? ADMIN_DAL : Math.max(0, Math.floor(n)); s.adminInit = s.adminInit || Date.now(); save(s); fire(); return true; },
+    fill: function (n) { if (!D.admin.ok()) return false; var s = loadLocal(); s.paid = Math.max(0, Math.floor(+n || 0)); s.adminInit = s.adminInit || Date.now(); save(s); fire(); return true; },
     setCells: function (c) { if (!D.admin.ok()) return false; var s = loadLocal(); s.cells = Math.max(0, Math.min(C.FULL, +c || 0)); save(s); fire(); return true; },
     setCycle: function (c) { if (!D.admin.ok()) return false; var s = loadLocal(); s.cycle = Math.max(0, Math.min(C.COLORS.length - 1, +c || 0)); save(s); fire(); return true; },
     seenNow: function () { if (!D.admin.ok()) return false; D.markSeen(); fire(); return true; },
@@ -204,7 +189,6 @@
     clearStars: function () { if (!D.admin.ok()) return false; var s = loadLocal(); s.stars[s.cycle] = {}; save(s); fire(); return true; }
   };
   /* 로그인 화면이 있는 페이지: 로그인 상태가 정해질 때마다 다시 확인 */
-  (function () { function h() { if (!(window.MTAuth && MTAuth.onChange)) return false; MTAuth.onChange(admCheck); if (MTAuth.ready && MTAuth.ready.then) MTAuth.ready.then(function () { if (MTAuth.isLive && MTAuth.isLive() && !MTAuth.user()) admSet(false); }); return true; } if (!h()) document.addEventListener("DOMContentLoaded", h); })();
   D.invite.capture();
   /* 로그인 상태가 바뀌면: 서버 모드면 지갑 받아 오고, 초대 가입 보상 확인 */
   function hook() {

@@ -205,3 +205,16 @@
 /* 12-31 내 일주 이야기 읽기 (서재 글로) */
 .sf-rv-act .sf-read{min-height:40px;padding:0 14px;border:1px solid var(--hb-gold);border-radius:999px;background:var(--hb-gold);color:#FFFDF6;font-size:14px;text-decoration:none;display:inline-flex;align-items:center}
 .sf-rv-act .sf-read[hidden]{display:none}
+
+/* 01-02 님 "일부 무료 + 나머지 흐림": 잠긴 60갑자 카드 */
+.gz-card.gz-lock{position:relative;overflow:hidden;background:#EFE2CB}
+.gz-card.gz-lock img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(4px) saturate(.75) brightness(1.05);transform:scale(1.18)}
+.gz-lk{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px;background:rgba(255,250,240,.38);text-align:center;color:#2A2130;line-height:1.25}
+.gz-lk svg{width:28px;height:28px;fill:rgba(255,253,246,.85);stroke:#7E5A1F;stroke-width:1.7;stroke-linecap:round}
+.gz-lk b{font-size:15px;font-weight:700}
+.gz-lk small{font-size:12px;color:#5F5245;word-break:keep-all}
+.gz-lk em{font-style:normal;font-size:11px;color:#7E5A1F;border:1px solid #B58D45;border-radius:999px;padding:1px 7px;background:rgba(255,253,246,.8);margin-top:2px}
+.gz-card.sm.gz-lock .gz-lk{gap:1px;padding:3px}.gz-card.sm.gz-lock .gz-lk svg{width:18px;height:18px}.gz-card.sm.gz-lock .gz-lk b{font-size:11px}.gz-card.sm.gz-lock .gz-lk small,.gz-card.sm.gz-lock .gz-lk em{display:none}
+.gz-kwlk span{filter:blur(3px);user-select:none;color:transparent;text-shadow:0 0 6px rgba(126,90,31,.7)}
+.gz-lkn{display:flex;align-items:center;justify-content:center;gap:4px;font-size:12px;color:#7E5A1F;margin:4px 0}
+.gz-lkn svg{width:14px;height:14px;fill:none;stroke:#7E5A1F;stroke-width:1.8}

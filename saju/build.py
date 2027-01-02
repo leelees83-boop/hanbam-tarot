@@ -7,7 +7,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "src")
 BASE = "https://hanbamtarot.com/saju/"
 OG_IMG = "https://hanbamtarot.com/assets/share/saju-brand.jpg"
-CSS_V = "4"
+CSS_V = "5"
 LIST = "/saju/"
 HOME_PRELOAD = '<link rel="preload" as="image" type="image/webp" imagesrcset="/assets/saju/gate/page08-760.webp 760w, /assets/saju/gate/page08-1011.webp 1011w, /assets/saju/gate/page08-1400.webp 1400w, /assets/saju/gate/page08-2022.webp 2022w" imagesizes="min(100vw,560px)" fetchpriority="high">\n<link rel="preload" as="image" type="image/webp" media="(max-width:719px)" imagesrcset="/assets/saju/main-m-720.webp 720w, /assets/saju/main-m-1200.webp 1200w" imagesizes="100vw">\n<link rel="preload" as="image" type="image/webp" media="(min-width:720px)" imagesrcset="/assets/saju/main-pc-1280.webp 1280w, /assets/saju/main-pc-1920.webp 1920w, /assets/saju/main-pc-2560.webp 2560w" imagesizes="100vw">\n'
 ORDER = ["saju-palja-first-step", "saju-five-elements", "saju-ten-gods", "saju-ilju-60", "saju-daeun-seun", "saju-compat", "saju-birth-time-unknown", "saju-terms", "saju-when-to-read", "saju-ilju-01-gapja", "saju-ilju-02-eulchuk", "saju-ilju-03-byeongin", "saju-ilju-04-jeongmyo", "saju-ilju-05-mujin", "saju-ilju-06-gisa", "saju-ilju-07-gyeongo", "saju-ilju-08-sinmi", "saju-ilju-09-imsin", "saju-ilju-10-gyeyu", "saju-ilju-11-gapsul", "saju-ilju-12-eulhae", "saju-ilju-13-byeongja", "saju-ilju-14-jeongchuk", "saju-ilju-15-muin", "saju-ilju-16-gimyo", "saju-ilju-17-gyeongjin", "saju-ilju-18-sinsa", "saju-ilju-19-imo", "saju-ilju-20-gyemi", "saju-ilju-21-gapsin", "saju-ilju-22-eulyu", "saju-ilju-23-byeongsul", "saju-ilju-24-jeonghae", "saju-ilju-25-muja", "saju-ilju-26-gichuk", "saju-ilju-27-gyeongin", "saju-ilju-28-sinmyo", "saju-ilju-29-imjin", "saju-ilju-30-gyesa", "saju-ilju-31-gabo", "saju-ilju-32-eulmi", "saju-ilju-33-byeongsin", "saju-ilju-34-jeongyu", "saju-ilju-35-musul", "saju-ilju-36-gihae", "saju-ilju-37-gyeongja", "saju-ilju-38-sinchuk", "saju-ilju-39-imin", "saju-ilju-40-gyemyo", "saju-ilju-41-gapjin", "saju-ilju-42-eulsa", "saju-ilju-43-byeongo", "saju-ilju-44-jeongmi", "saju-ilju-45-musin", "saju-ilju-46-giyu", "saju-ilju-47-gyeongsul", "saju-ilju-48-sinhae", "saju-ilju-49-imja", "saju-ilju-50-gyechuk", "saju-ilju-51-gapin", "saju-ilju-52-eulmyo", "saju-ilju-53-byeongjin", "saju-ilju-54-jeongsa", "saju-ilju-55-muo", "saju-ilju-56-gimi", "saju-ilju-57-gyeongsin", "saju-ilju-58-sinyu", "saju-ilju-59-imsul", "saju-ilju-60-gyehae"]
@@ -54,6 +54,18 @@ def ld_article(meta, url, site, home):
     import json as _j
     return '<script type="application/ld+json">' + _j.dumps({"@context": "https://schema.org", "@type": "Article", "headline": meta["title"], "description": meta["summary"], "datePublished": meta["date"], "inLanguage": "ko", "mainEntityOfPage": url, "image": OG_IMG, "author": {"@type": "Organization", "name": site, "url": home}, "publisher": {"@type": "Organization", "name": site, "url": home}}, ensure_ascii=False) + '</script>\n'
 
+
+# 01-02 님 "일부 무료 + 나머지 흐림": 60갑자 카드 그림은 대표 샘플만 원본, 나머지는 40×60 흐린 그림 + 자물쇠.
+# 오늘의 일진·내 일주는 /free.js 가 페이지를 열 때 원본으로 바꿔 끼움 (샘플 번호는 free.js 와 같게)
+FREE_SAMPLES = {1, 44}
+LOCK_SVG = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none"/></svg>'
+def lock_cards(page):
+    def rep(m):
+        no = int(m.group(1))
+        if no in FREE_SAMPLES: return m.group(0)
+        return f'<span class="gzl" data-gz="{no}"><img src="/assets/saju/cards/b/{no:02d}.webp"{m.group(2)}><i class="gzl-b" aria-hidden="true">{LOCK_SVG}<em>60갑자 덱에서 열려</em></i></span>'
+    return re.sub(r'<img src="/assets/saju/cards/(\d\d)\.webp"([^>]*)>', rep, page)
+
 def head(title, desc, url, kind, extra=""):
     t, d = html.escape(title), html.escape(desc)
     return f'''<!DOCTYPE html>
@@ -79,6 +91,7 @@ def head(title, desc, url, kind, extra=""):
 <link rel="stylesheet" href="/site.css?v=701420dd">
 <link rel="preload" href="/assets/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/brand.css?v=21">
 <link rel="stylesheet" href="/saju/saju.css?v={CSS_V}">
+<script src="/free.js?v=1"></script>
 <link rel="stylesheet" href="/saju/saju-theme.css?v=3">
 <link rel="preload" href="/assets/brand/logo-saju.webp?v=1" as="image" type="image/webp">
 {extra}<link rel="apple-touch-icon" href="/icon-192.png">
@@ -89,7 +102,7 @@ def head(title, desc, url, kind, extra=""):
 <div class="promo"><p data-promo>사주 기초부터 한 편씩, 서재에서<small><a href="/saju/seojae.html">서재 보기</a></small></p></div>
 '''
 
-FOOT = '''<footer class="hf"><nav class="hf-links" aria-label="사이트 정보"><a href="/about.html">서비스 소개</a><a href="/terms.html">이용약관</a><a href="/privacy.html">개인정보처리방침</a></nav><p class="hf-c">© 2026 한밤타로 · <span data-footer>하루 한 장, 스스로에게 묻는 시간</span></p></footer>
+FOOT = '''<script>window.HB_FREE&&HB_FREE.unlockSaju()</script><footer class="hf"><nav class="hf-links" aria-label="사이트 정보"><a href="/about.html">서비스 소개</a><a href="/terms.html">이용약관</a><a href="/privacy.html">개인정보처리방침</a></nav><p class="hf-c">© 2026 한밤타로 · <span data-footer>하루 한 장, 스스로에게 묻는 시간</span></p></footer>
 <script src="/fx.js?v=sj1" defer></script>
 <script src="/tabs.js?v=28" defer></script>
 </body>
@@ -136,7 +149,7 @@ def main():
 {nxt}<p class="sj-back"><a href="/saju/seojae.html">← 서재로 돌아가기</a></p>
 </main>
 '''
-        open(os.path.join(ROOT, slug + ".html"), "w", encoding="utf-8").write(page + FOOT)
+        open(os.path.join(ROOT, slug + ".html"), "w", encoding="utf-8").write(lock_cards(page) + FOOT)
         print("글:", slug + ".html")
 
     cats = {}
@@ -158,14 +171,14 @@ def main():
 <div class="page-h"><p>한밤사주</p><h1>서재</h1><p class="sub">사주를 처음 만나는 밤을 위해, 한 편씩 꽂아 두는 글.</p></div>
 {lists}</main>
 '''
-    open(os.path.join(ROOT, "seojae.html"), "w", encoding="utf-8").write(idx + FOOT)
+    open(os.path.join(ROOT, "seojae.html"), "w", encoding="utf-8").write(lock_cards(idx) + FOOT)
     print(f"서재 목록: seojae.html ({len(posts)}편)")
 
     # 사주 홈 (index.html) — 본문은 home-body.html, 서재 글 카드는 읽는 순서 앞 3편
     reads = "".join(f'<a class="sh-read" href="/saju/{slug}.html"><div><span class="sh-cat">{html.escape(m["category"])}</span><b>{html.escape(m["title"])}</b></div></a>' for m, slug, _ in posts[:3])
     READ = f'<section class="sh-sec sh-readsec"><h2>서재에서 읽기<small>사주 글 {len(posts)}편</small></h2><div class="sh-reads">{reads}</div><p class="sh-more"><a href="/saju/seojae.html">서재 전체 보기 →</a></p></section>'
     home = open(os.path.join(ROOT, "home-body.html"), encoding="utf-8").read().replace("{READ}", READ)
-    extra = HOME_PRELOAD + '<link rel="prefetch" as="image" href="/assets/saju/icons/gapja60.webp"><link rel="prefetch" as="image" href="/assets/saju/icons/ohaeng6.webp">\n<link rel="stylesheet" href="/saju/saju-home.css?v=9">\n<link rel="stylesheet" href="/saju/saju-flow.css?v=9">\n<link rel="stylesheet" href="/saju/dial.css?v=5">\n<link rel="stylesheet" href="/saju/detail.css?v=2">\n<script src="/tts.js?v=1" defer></script>\n' + ''.join('<link rel="modulepreload" href="/saju/%s">\n' % f for f in ('home-ui.js?v=20', 'dial-ui.js?v=3', 'flow-ui.js?v=10', 'js/saju-menus.js', 'js/saju-engine.js', 'js/saju-luck.js', 'js/saju-extra.js', 'js/saju-60gapja.js', 'js/saju-flow.js', 'js/saju-products.js?v=2', 'js/saju-more.js', 'js/saju-detail.js?v=3', 'js/saju-visual.js', 'js/vendor/manseryeok-2.0.0.esm.js'))
+    extra = HOME_PRELOAD + '<link rel="prefetch" as="image" href="/assets/saju/icons/gapja60.webp"><link rel="prefetch" as="image" href="/assets/saju/icons/ohaeng6.webp">\n<link rel="stylesheet" href="/saju/saju-home.css?v=10">\n<link rel="stylesheet" href="/saju/saju-flow.css?v=10">\n<link rel="stylesheet" href="/saju/dial.css?v=5">\n<link rel="stylesheet" href="/saju/detail.css?v=2">\n<script src="/tts.js?v=1" defer></script>\n' + ''.join('<link rel="modulepreload" href="/saju/%s">\n' % f for f in ('home-ui.js?v=21', 'dial-ui.js?v=3', 'flow-ui.js?v=11', 'js/saju-menus.js', 'js/saju-engine.js', 'js/saju-luck.js', 'js/saju-extra.js', 'js/saju-60gapja.js', 'js/saju-flow.js', 'js/saju-products.js?v=2', 'js/saju-more.js', 'js/saju-detail.js?v=3', 'js/saju-visual.js', 'js/vendor/manseryeok-2.0.0.esm.js'))
     hp = head("한밤사주 · 아침빛에 펼쳐 보는 사주", "광고 없이 보는 오늘의 운세부터 내 사주, 궁합, 좋은 날까지. 한밤사주 아침빛 서재.", BASE, "website", extra)
     open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(hp + home + FOOT)
     print("사주 홈: index.html")

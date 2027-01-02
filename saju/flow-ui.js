@@ -29,7 +29,18 @@ function cardStyle(c) {
   const a = ELEMENT_COLORS[c.el[0]], b = ELEMENT_COLORS[c.el[1]];
   return `--t1:${a.tint};--m1:${a.main};--d1:${a.deep};--t2:${b.tint};--m2:${b.main};--d2:${b.deep}`;
 }
+/* 01-02 님 "일부 무료 + 나머지 흐림": 무료 카드 = 내 일주 · 오늘의 일진 · 대표 샘플(/free.js). 나머지는 번호·간지·별칭만 선명, 그림은 40×60 흐린 그림 + 자물쇠 */
+const HF = window.HB_FREE || null;
+let myNo = 0;
+const todayNo = cardOfDate(today).no; // 이 기기 날짜의 오늘 카드도 무료 (한국 밖 시간대 대비)
+function isFree(c) { return !HF || (c && (c.no === myNo || c.no === todayNo || HF.sajuFree(c.no))); }
+const LOCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none"/></svg>';
+function lockedFront(c, size) {
+  return `<div class="gz-card ${size} art gz-lock" style="${cardStyle(c)}" role="img" aria-label="${esc(cardCode(c) + ' ' + c.kor + ' ' + c.alias + ' · 잠김')}"><img src="${CARD_DIR}b/${cardCode(c)}.webp" alt="" width="40" height="60" decoding="async"${size === 'sm' ? ' loading="lazy"' : ''}>` +
+    `<span class="gz-lk">${LOCK_SVG}<b>${cardCode(c)} ${esc(c.kor)}</b><small>${esc(c.alias)}</small><em>60갑자 덱에서 열려</em></span></div>`;
+}
 export function front(c, size = '') {
+  if (!isFree(c)) return lockedFront(c, size);
   const art = cardArt(c);
   const inner = art
     ? `<img src="${art}" alt="${esc(c.no + '번 ' + c.kor + ' ' + c.alias)}" width="480" height="720" decoding="async"${size === 'sm' ? ' loading="lazy"' : ''}>`
@@ -48,8 +59,9 @@ function mini(c) {
 
 /* 뒷면 풀이 (카드 한 장의 결 + 덧붙일 줄들) */
 function readingSide(c, lines, title) {
+  const lk = !isFree(c);
   return `<div class="gz-read" style="${cardStyle(c)}"><p class="gz-rk">${esc(title || cardCode(c) + ' ' + c.kor)}</p><h3>${esc(c.alias)}</h3>` +
-    `<p class="gz-kw">${c.keywords.map((k) => `<span>${esc(k)}</span>`).join('')}</p>` +
+    (lk ? `<p class="gz-kw gz-kwlk" aria-label="키워드 잠김">${c.keywords.map(() => '<span>■■</span>').join('')}</p><p class="gz-lkn">${LOCK_SVG}키워드·그림은 60갑자 덱에서 열려</p>` : `<p class="gz-kw">${c.keywords.map((k) => `<span>${esc(k)}</span>`).join('')}</p>`) +
     [c.line].concat(lines || []).map((l, i) => `<p class="gz-ln" style="--i:${i}">${esc(l)}</p>`).join('') + `</div>`;
 }
 function flipCard(c, lines, title, size) {
@@ -314,6 +326,7 @@ function drawYear() {
 document.addEventListener('sj:me', (e) => {
   me = e.detail && e.detail.me; if (!me) return;
   const p = me.pillars.day, c = cardOfPillar(p.kor || p.stem + p.branch);
+  if (c) { myNo = c.no; if (HF && !e.detail.quiet) HF.setMine(c.no); }
   let lines = [];
   try { const r = menu('chart', { me }); lines = r.summary3.slice(0, 2); } catch (_) {}
   if (c) reveal(c, lines, '내 일주 · ' + c.kor, e.detail.quiet);

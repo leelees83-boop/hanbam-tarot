@@ -64,3 +64,14 @@ html.sj-room .lg-grid img{display:block;width:100%;height:auto;aspect-ratio:2/3;
 html.sj-room .lg-grid b{display:block;margin-top:6px;font-size:14.5px;line-height:1.4}
 @media(min-width:700px){html.sj-room .lg-grid{grid-template-columns:repeat(5,1fr)}}
 @media(min-width:1100px){html.sj-room .lg-card{max-width:340px}html.sj-room .lg-grid{grid-template-columns:repeat(6,1fr)}html.sj-room .lg-grid b{font-size:16px}}
+
+/* 01-02 님 "일부 무료 + 나머지 흐림": 잠긴 60갑자 카드 그림 */
+html.sj-room .gzl{position:relative;display:block;overflow:hidden;border-radius:8px}
+html.sj-room .lg-card .gzl{border-radius:12px}
+html.sj-room .gzl img{filter:blur(5px) saturate(.75) brightness(1.05);transform:scale(1.15)}
+html.sj-room .gzl-b{display:none}
+html.sj-room .gzl .gzl-b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:rgba(255,250,240,.35)}
+html.sj-room .gzl-b svg{width:30px;height:30px;fill:rgba(255,253,246,.85);stroke:#7E5A1F;stroke-width:1.7;stroke-linecap:round}
+html.sj-room .gzl-b em{font-style:normal;font-size:12px;color:#7E5A1F;border:1px solid #B58D45;border-radius:999px;padding:1px 8px;background:rgba(255,253,246,.85);word-break:keep-all}
+html.sj-room .lg-grid .gzl-b em{display:none}
+html.sj-room .lg-grid .gzl-b svg{width:22px;height:22px}

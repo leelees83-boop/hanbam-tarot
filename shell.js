@@ -329,12 +329,14 @@
   var MORE = [{ href: "/moon-lake.html", k: "mymoon", aria: "달빛 호수" }, { href: "#event", k: "event", aria: "이벤트" }, { href: "#tutorial", k: "tutorial", aria: "튜토리얼" }, { href: "/guide.html", k: "guide", aria: "이용 가이드" }, { href: "#notice", k: "notice", aria: "공지사항" }, { href: "#help", k: "help", aria: "고객센터" }, { href: "#settings", k: "settings", aria: "설정" }, { href: "#terms", k: "terms", aria: "약관" }];
   function head(kick, title, sub) { return '<p class="kick">' + kick + '</p><h1>' + title + '</h1>' + (sub ? '<p class="sub">' + sub + '</p>' : ""); }
 
+  /* 01-02 님 작업지시서: 결제·잠금 해제 버튼 바로 위 한 줄 고지 (문구는 /free.js 한 곳에서) */
+  function lawLine() { var t = (window.HB_FREE && HB_FREE.notice) || "디지털 콘텐츠 특성상 열람·이용이 시작되면 청약철회가 제한됩니다. 미리보기와 동일한 구성으로 제공됩니다."; return '<p class="law1">' + esc(t) + '</p>'; }
   var pages = {
     dal: function () {
       var tiers = MT_CATALOG.items.filter(function (x) { return x.kind === "dal"; });
       return xcard("new", head("MOON", "달빛 채우기", "달파편 1개 = 100원 (부가세 포함). 한 장 타로 0.3개(30원) · 세 장 리딩 1개(100원) · 일곱 장 리딩 5개(500원).") + balCard(true) +
         '<p class="note" style="margin:10px 0 0">모든 리딩은 무료 달파편부터 먼저 빠지고, 모자란 만큼 유료 달파편에서 빠져. 무료 달파편은 매일 0시에 1개씩 들어오고(1개로 한 장 타로 하루 세 번 · 잔돈 0.1개) 5일까지만 쌓여(최대 5개), 그보다 오래된 것부터 사라지고, 유료로 바꿀 수 없어. 상점에서 덱·꾸미기를 살 때는 유료 달파편만 쓰고, 무료 달파편은 리딩 전용이야.</p>') +
-        '<div class="tiers">' + tiers.map(function (x) {
+        lawLine() + '<div class="tiers">' + tiers.map(function (x) {
           return '<div class="tier">' + (x.badge ? '<span class="bd">' + esc(x.badge) + '</span>' : "") + moonSvg(1, MCOL[2], 30) + '<div class="tn"><b>' + x.grant.dal + '개</b><small>' + esc(x.desc) + '</small></div><button class="btn sm" data-buy="' + x.id + '">' + MTPay.won(x.price) + '</button></div>';
         }).join("") + '</div>' + passCard() +
         xcard("new fn", '<p class="fine">' + DAL_NOTE + '</p>' +
@@ -369,7 +371,7 @@
       var items = MT_CATALOG.items.filter(function (x) { return x.kind !== "dal" && (shopKind === "all" || x.kind === shopKind); });
       return pages.dal() + xcard("new", '<h2 id="deco">나만의 밤 꾸미기</h2><p class="sub" style="margin:2px 0 10px">황금 달밤은 기본 덱이라 처음부터 곁에 있어. 그믐 왕국·백야·로맨틱 감성·시네마틱 스트리트 덱은 원화로, 나머지 덱과 테두리·카드 뒷면은 유료 달파편으로 얻어(무료 달파편은 리딩 전용). 한 번 들이면 계속 곁에 남아.</p>' +
         '<div class="chips">' + kinds.map(function (k) { return '<button class="pill' + (k[0] === shopKind ? " on" : "") + '" data-kind="' + k[0] + '">' + k[1] + '</button>'; }).join("") + '</div>') +
-        '<div class="grid">' + items.map(function (x) {
+        lawLine() + '<div class="grid">' + items.map(function (x) {
           var own = owned(x), useDal = x.dalPrice != null;
           return '<div class="it">' + (x.badge ? '<span class="bd">' + esc(x.badge) + '</span>' : "") + (x.img && x.under ? '<span style="position:relative;display:block;width:100%;aspect-ratio:2/3;border-radius:10px;background:#2a1750;overflow:hidden;margin-bottom:4px"><img src="' + x.under + '" alt="" loading="lazy" style="position:absolute;left:5%;top:4%;width:90%;height:92%;object-fit:cover;border-radius:4px"><img src="' + x.img + '" alt="' + esc(x.name) + '" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%"></span>' : x.soon && !x.img ? '<span class="soon-cv" aria-hidden="true"><i></i><b>' + esc(x.cvk || x.name.replace(/ 덱$/, "")) + '</b><small>' + esc(x.cve || "") + '</small></span>' : x.img ? '<img class="thumb" src="' + x.img + '" alt="' + esc(x.name) + '" width="640" height="960" style="width:100%;height:auto;aspect-ratio:2/3;object-fit:cover" loading="lazy">' : "") + '<span class="k">' + MT_CATALOG.kinds[x.kind] + '</span><span class="n">' + esc(x.name) + '</span><span class="d">' + esc(x.desc) + '</span><span class="p">' + (x.base ? '기본 제공' : useDal ? dn(x.dalPrice) + ' 달파편' : MTPay.won(x.price)) + '</span>' + (x.view ? '<a class="d" href="' + x.view + '" style="text-decoration:underline">카드 전체 보기</a>' : "") +
             (own ? '<span class="own">' + (x.base ? '기본 덱 · 보유 중' : '보유 중') + '</span>' : x.soon ? '<button class="btn buy" type="button" disabled aria-disabled="true">곧 출시</button>' : useDal

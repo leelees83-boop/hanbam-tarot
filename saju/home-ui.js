@@ -372,6 +372,32 @@ function open(id, opt) {
   } catch (e) { fail(e); form.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 }
 
+/* ── 01-02 님 "유료 상세 풀이는 첫 단락만 선명, 본문은 흐림 + 전체 풀이 열기" ──
+   실제로 계산한 결과에서 요약 줄(free.js deepLines)만 글자로 넣고, 본문은 같은 길이의 뜻 없는 글자로 바꿔 흐리게 그림.
+   그래서 화면 코드(HTML)에는 잠긴 본문 원문이 안 남음. 제목(구성)은 산 뒤와 똑같이 보여 줌 */
+const HFREE = window.HB_FREE || { deepLines: 3, notice: '디지털 콘텐츠 특성상 열람·이용이 시작되면 청약철회가 제한됩니다. 미리보기와 동일한 구성으로 제공됩니다.' };
+const FAKE = '가나다라마바사아자차카타파하고노도로모보소오조초코토포호구누두루무부수우주추기니디리미비시이지치해새내래매배세에제';
+function fake(t) { return String(t || '').replace(/[^\s.,·!?()~]/g, () => FAKE[Math.floor(Math.random() * FAKE.length)]); }
+function noticeLine() { return '<p class="sj-law">' + esc(HFREE.notice) + '</p>'; }
+function previewOf(id, opt) {
+  if (!me) return null;
+  try { if (MORE[id]) return MORE[id]({ me, date: opt.date, purpose: opt.purpose, year: opt.year }); if (id === 'luck') return menu('luck', { me }); } catch (_) {}
+  return null;
+}
+function previewHTML(id, opt) {
+  let r = previewOf(id, opt); if (!r || !r.summary3) return '';
+  r = ezR(r);
+  const lines = (b) => (b.lines || []).concat((b.items || []).map((x) => [x.label, x.text].filter(Boolean).join(' · '))).slice(0, 4);
+  const body = (r.blocks || []).slice(0, 6).map((b) => {
+    const h = b.title ? '<h3>' + esc(b.title) + '</h3>' : '';
+    if (b.type === 'cards') return '<section class="sj-b">' + h + '<ul class="sj-pvc">' + (b.items || []).slice(0, 5).map(() => '<li></li>').join('') + '</ul></section>';
+    const L = lines(b); if (!L.length) return h ? '<section class="sj-b">' + h + '<p>' + fake('가나다라마바사아자차카타파하 가나다라마바사') + '</p></section>' : '';
+    return '<section class="sj-b">' + h + L.map((l) => '<p>' + esc(fake(l)) + '</p>').join('') + '</section>';
+  }).join('');
+  return '<div class="sj-pv"><p class="sj-pv-k">미리보기 · 산 뒤 그대로 열려</p><ol class="sj-sum">' + r.summary3.slice(0, HFREE.deepLines).map((x, i) => '<li><i>' + (i + 1) + '</i>' + esc(x) + '</li>').join('') + '</ol>' +
+    '<div class="sj-pv-blur" aria-hidden="true">' + body + '</div><p class="sj-pv-lk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none"/></svg>전체 풀이는 열면 보여</p></div>';
+}
+
 /* ── 12-31 님 "3단으로": ① 로그인 없이(기본) ② 로그인하면 ③ 달파편(심화). ②에 둔 것 ── */
 const LOGIN_IDS = ['newyear']; // 01-01 월운 상세는 달 7개로 // 01-01 정통 사주 상세는 원래 무료 칸 자리라 로그인 없이 // 궁합·대운세운은 12-31 달파편으로 옮김
 function needLogin(id, opt) { return LOGIN_IDS.includes(id) || priceOf(id) > 0 || (id === 'today' && !!(opt.add || opt.pick || opt.date)); }
@@ -383,6 +409,7 @@ function loginPanel(id, opt, note) {
   const name = (PRODUCTS[id] && PRODUCTS[id].name) || NAME[id] || (id === 'today' ? (opt.add ? '내일의 운세' : '날짜 골라 보기') : '');
   const live = !!(window.MTAuth && MTAuth.isLive && MTAuth.isLive());
   out.innerHTML = '<div class="sj-head"><p class="sj-kick">한밤사주</p><h2>' + esc(name) + '</h2><p class="sj-badges"><span>로그인하면 열려</span></p></div>' +
+    (priceOf(id) ? previewHTML(id, opt) : '') +
     '<div class="sj-lock"><p class="sj-lock-n">' + (priceOf(id) ? '로그인하고 <b>달 ' + priceOf(id) + '개</b>로 펼쳐 봐' : '로그인하고 <b>무료로</b> 펼쳐 봐') + '</p><p class="sj-lock-s">오늘의 운세·만세력·오행·꿈 풀이는 로그인 없이도 볼 수 있어</p>' +
     (note ? '<p class="sj-lock-e">' + esc(note) + '</p>' : '') +
     (live ? '<button type="button" class="sj-unlock" data-sjlogin="google">구글로 로그인</button>' + (MTAuth.canKakao && MTAuth.canKakao() ? '<button type="button" class="sj-unlock sj-kakao" data-sjlogin="kakao">카카오로 로그인</button>' : '') + (MTAuth.canNaver && MTAuth.canNaver() ? '<button type="button" class="sj-unlock sj-naver" data-sjlogin="naver">네이버로 로그인</button>' : '') : '<button type="button" class="sj-unlock" data-sjlogin="test">시험 로그인 (이 기기에만)</button>') +
@@ -433,9 +460,10 @@ function lockPanel(id, opt, note) {
   const n = priceOf(id), have = paidDal(), name = (PRODUCTS[id] && PRODUCTS[id].name) || NAME[id] || '';
   const sc = id === 'day_deep' ? scopeOf(id, opt) + ' 하루' : id === 'year_deep' || id === 'tojeong' ? scopeOf(id, opt) + '년' : id === 'month_deep' ? scopeOf(id, opt).replace('-', '년 ') + '월 한 달' : id === 'luck' ? '한 번 열면 계속' : id === 'compat' ? '오늘 하루 몇 명이든' : '오늘부터 펼쳐 보는 날짜';
   out.innerHTML = '<div class="sj-head"><p class="sj-kick">한밤사주</p><h2>' + esc(name) + '</h2><p class="sj-badges"><span>' + esc(sc) + '</span></p></div>' +
+    previewHTML(id, opt) +
     '<div class="sj-lock"><p class="sj-lock-n"><b>달 ' + n + '개</b>로 펼쳐 봐</p><p class="sj-lock-s">한 번 펼치면 같은 범위는 이 기기에서 다시 달이 들지 않아 · 내 유료 달 ' + have + '개</p>' +
     (note ? '<p class="sj-lock-e">' + esc(note) + '</p>' : '') +
-    (have >= n ? '<button type="button" class="sj-unlock" data-unlock="' + id + '">달 ' + n + '개로 펼치기</button>' : '<a class="sj-unlock" href="/menu.html#shop">달 채우러 가기</a>') +
+    noticeLine() + (have >= n ? '<button type="button" class="sj-unlock" data-unlock="' + id + '">전체 풀이 열기 · 달 ' + n + '개</button>' : '<a class="sj-unlock" href="/menu.html#shop">달 채우러 가기</a>') +
     '<p class="sj-lock-f">기본 풀이와 오늘의 운세·정통 사주 상세는 무료야</p></div>';
   out.dataset.lock = JSON.stringify(opt || {});
   out.hidden = false; show();
@@ -548,6 +576,7 @@ document.addEventListener('click', (ev) => {
   if (t.dataset.go) { open(t.dataset.go); return; }
   if (t.hasAttribute('data-save')) {
     const rec = meInput && saveRecord(meInput);
+    if (rec && me && window.HB_FREE) { try { const p = me.pillars.day; const c = cardOfPillar(p.kor || p.stem + p.branch); if (c) HB_FREE.setMine(c.no, true); } catch (_) {} } // 01-02 저장한 내 사주의 일주 카드 = 영구 소장
     t.textContent = rec ? '저장했어 ✓' : '저장하지 못했어'; t.disabled = !!rec; return;
   }
   if (t.hasAttribute('data-edit')) { form.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }

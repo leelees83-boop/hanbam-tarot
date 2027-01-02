@@ -1,0 +1,6 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width, initial-scale=1"><title>폰 화면 보기 (점검용)</title>
+<style>body{margin:0;background:#222;display:flex;justify-content:center;padding:8px}iframe{border:0;background:#fff;box-shadow:0 0 0 1px #555}</style></head><body>
+<!-- 점검용(라이브 아님): ?u=/saju/&w=390&h=844&y=스크롤px 로 폰 폭 화면을 띄움 -->
+<iframe id="f" title="폰 화면"></iframe>
+<script>var q=new URLSearchParams(location.search),f=document.getElementById("f"),u=q.get("u")||"/";if(!/^\/(?!\/)/.test(u))u="/";f.width=+q.get("w")||390;f.height=+q.get("h")||844;f.src=u;var y=+q.get("y")||0;if(y)f.onload=function(){setTimeout(function(){try{f.contentWindow.scrollTo(0,y)}catch(e){}},1200)};</script>
+</body></html>
