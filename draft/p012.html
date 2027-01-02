@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>출시 전 점검 P0~P2 확인 (점검용)</title>
+<style>body{font:14px/1.5 ui-monospace,monospace;background:#111;color:#eee;margin:8px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #444;padding:3px 6px;text-align:left;vertical-align:top}.ok{color:#7f7}.bad{color:#f77;font-weight:700}iframe{position:fixed;right:0;bottom:0;width:390px;height:700px;opacity:.15;pointer-events:none;border:0}</style></head>
+<body><p id="st">점검 중…</p><table id="t"><tr><th>#</th><th>무엇</th><th>결과</th><th>판정</th></tr></table>
+<script>
+var T=document.getElementById("t"),n=0,bad=0;
+function row(what,res,ok){n++;if(!ok)bad++;var r=T.insertRow();r.insertCell().textContent=n;r.insertCell().textContent=what;r.insertCell().textContent=res;var c=r.insertCell();c.textContent=ok?"맞음":"다름";c.className=ok?"ok":"bad"}
+function get(u){return fetch(u,{cache:"no-store"}).then(function(r){return r.text().then(function(t){return {s:r.status,t:t}})})}
+var PAGES=["/","/terms.html","/privacy.html","/about.html","/cards.html","/guide.html","/calendar.html","/menu.html","/moon-lake.html","/moon.html","/checkout.html","/saju/","/saju/today.html","/saju/seojae.html","/robots.txt","/sitemap.xml","/dal.js?v=16","/pay.js?v=6","/shell.js?v=91","/home.js?v=6","/tabs.js?v=29","/saju/home-ui.js?v=22","/sw.js"];
+var NO={ "/dal.js?v=16":["ADMIN_H","ADMIN_DAL","mt.adm.v1","adminOn"], "/moon-lake.html":["?admin=1","admin=1","window.__mw","btnAdmin","PROMO_","boostSpend","Galmuri","Pretendard"],
+ "/saju/":["태어난 곳","하루가 바뀌는 때","자정 경계","자시(","gapja60.webp","행운의 숫자"], "/saju/home-ui.js?v=22":["태어난 곳","하루가 바뀌는 때","자정 경계","자시("],
+ "/terms.html":["초안","행운의 숫자"], "/privacy.html":["대표님 확정","회원가입 없음"], "/menu.html":["testBar","토스 테스트"], "/checkout.html":["testBar","토스 테스트"],
+ "/robots.txt":["Disallow: /draft/","Disallow: /server/"], "/shell.js?v=91":["달파편 10000개","data-adm"], "/moon.html":["adm-open","D.admin.setCells"] };
+var YES={ "/terms.html":["무료 출시 기간","4,900원","9,800원","제8조 (회원","제10조 (준거법","[문의 이메일]","AI"], "/privacy.html":["[문의 이메일]","[보호책임자]","Firebase","localStorage","회원 탈퇴·기록 삭제"],
+ "/checkout.html":["[상호]","미성년자","청약철회","MTPay.open()"], "/saju/":["application/ld+json","BreadcrumbList","이 풀이는 AI가 만든 참고용","행운의 번호"], "/saju/home-ui.js?v=22":["sj-ai"],
+ "/home.js?v=6":["rv-ai","뜨지 않았을 때의 달","t/back.webp"], "/pay.js?v=6":["open: function"], "/":["og:url","og:type"], "/sw.js":["mt-v235"] };
+var chain=Promise.resolve();
+PAGES.forEach(function(u){chain=chain.then(function(){return get(u).then(function(r){
+ row(u+" 응답",String(r.s),r.s===200);
+ (NO[u]||[]).forEach(function(k){var c=r.t.split(k).length-1;row(u+" 에 '"+k+"' 없음",c+"건",c===0)});
+ (YES[u]||[]).forEach(function(k){var c=r.t.split(k).length-1;row(u+" 에 '"+k+"' 있음",c+"건",c>0)});
+ if(/\.html$|\/$/.test(u)&&u.indexOf("sitemap")<0){var m=r.t.match(/<meta name="description" content="([^"]*)"/);if(m&&!/robots" content="noindex/.test(r.t))row(u+" 설명 50자 이상",m[1].length+"자",m[1].length>=50)}
+ },function(e){row(u,"못 받음 "+e,false)})})});
+/* 화면에 띄워 보고 확인 */
+function frame(u,wait,fn,what){return new Promise(function(res){var f=document.createElement("iframe");var errs=[];f.src=u;document.body.appendChild(f);
+ var hook=setInterval(function(){try{var w=f.contentWindow;if(w&&!w.__hk){w.__hk=1;w.addEventListener("error",function(e){errs.push(e.message)})}}catch(_){}},5);
+ f.onload=function(){setTimeout(function(){clearInterval(hook);var d=f.contentDocument,w=f.contentWindow,out;try{out=fn(d,w)}catch(e){out=["검사 실패 "+e.message,false]}
+  row(what,out[0]+(errs.length?" · 오류: "+errs.join(" | "):""),out[1]&&!errs.length);f.remove();res()},wait)}})}
+chain=chain.then(function(){return frame("/menu.html#shop",3500,function(d){var buy=d.querySelectorAll("[data-buy]").length,soon=[].filter.call(d.querySelectorAll("button[disabled]"),function(b){return /준비 중/.test(b.textContent)}).length,tb=d.getElementById("testBar");return ["구매 버튼 열린 것 "+buy+" · 준비 중 "+soon+" · 테스트 띠 "+(tb?"있음":"없음"),buy===0&&soon>0&&!tb]},"상점: 구매 버튼 준비 중")})
+.then(function(){return frame("/menu.html#my",3500,function(d){var t=d.body.innerText;return ["관리자 글자 "+(/관리자 모드|10000개/.test(t)?"있음":"없음"),!/관리자 모드|10000개/.test(t)]},"마이: 관리자 패널 없음")})
+.then(function(){return frame("/checkout.html?item=deck_dark",3000,function(d){var b=d.getElementById("pay"),li=d.getElementById("lawItem");return ["버튼 '"+(b&&b.textContent)+"' · 사용 "+(b&&!b.disabled)+" · 상품 "+(li&&li.textContent),b&&b.disabled&&/준비 중|결제하기/.test(b.textContent)]},"결제 화면: 결제창 안 뜸·고지")})
+.then(function(){return frame("/moon-lake.html?admin=1",3500,function(d,w){var ba=d.getElementById("btnAdmin"),ad=d.getElementById("admin"),cv=d.querySelector("canvas");return ["관리자 버튼 "+(ba?"있음":"없음")+" · 패널 "+(ad?"있음":"없음")+" · __mw "+(typeof w.__mw)+" · 캔버스 "+(cv?cv.width+"x"+cv.height:"없음"),!ba&&!ad&&typeof w.__mw==="undefined"&&!!cv]},"달빛 호수 ?admin=1: 관리자 없음·화면 돎")})
+.then(function(){return frame("/",3500,function(d,w){var dal=d.querySelector("[data-dal]");return ["달 숫자 '"+(dal&&dal.textContent)+"' · og:title='"+(d.querySelector('meta[property="og:title"]')||{}).content+"'",!!dal&&(d.querySelector('meta[property="og:title"]')||{}).content===d.title]},"홈: 열림·og:title = title")})
+.then(function(){return frame("/saju/",3500,function(d){var t=d.body.innerText;return ["행운의 번호 "+(/행운의 번호/.test(t)?"있음":"없음")+" · 입력칸 출생지 "+(d.querySelector('[name="place"]')?"있음":"없음"),/행운의 번호/.test(t)&&!d.querySelector('[name="place"]')]},"사주 홈: 열림·이름 통일")})
+.then(function(){return frame("/moon.html",2500,function(d){return ["관리자 버튼 "+(d.querySelector(".adm-open")?"있음":"없음"),!d.querySelector(".adm-open")]},"달 페이지: 관리자 없음")})
+.then(function(){document.getElementById("st").textContent="끝 · "+n+"건 중 다름 "+bad+"건"});
+</script></body></html>
