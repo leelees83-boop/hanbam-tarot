@@ -28,6 +28,8 @@
   ];
   L.sort(function (a, b) { return a.added < b.added ? 1 : a.added > b.added ? -1 : 0; });
   var by = {}; L.forEach(function (d, i) { d.dir = "/assets/packs/" + d.id + "/"; d.isNew = i === 0; by[d.id] = d; });
+  /* 01-02 님 "고쳐": 안 산 덱 그림(상점·홈 카드팩 등)은 공개 5장 안에서만 (free.js previewOf) */
+  try { if (window.HB_FREE && HB_FREE.previewOf) L.forEach(function (d) { if (!d.base) { var p = HB_FREE.previewOf(d.id); d.art = [p[0], p[1]]; } }); } catch (e) {}
   function g(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function s(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   var NEW = L[0].id, DEF = (L.filter(function (d) { return d.base; })[0] || L[0]).id, ids = L.map(function (d) { return d.id; });

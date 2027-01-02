@@ -72,5 +72,7 @@
     dk.sort(function (a, b) { return rk(a) - rk(b) || DL.indexOf(a.id.slice(5)) - DL.indexOf(b.id.slice(5)); });
     pos.forEach(function (p, k) { items[p] = dk[k]; dk[k].badge = dk[k].base ? "기본" : dk[k].soon ? "곧 출시" : dk[k].id.slice(5) === root.HB_DECKS.newest ? "NEW" : ""; });
   }
+  /* 01-02 님 "고쳐": 상점 덱 그림은 그 덱의 공개 5장 중 첫 장 (free.js previewOf, 브라우저에서만) */
+  try { if (root && root.HB_FREE && root.HB_FREE.previewOf) C.items.forEach(function (x) { if (x.kind === "deck" && !x.base && x.grant && x.grant.decks && x.img) x.img = "/assets/packs/" + x.grant.decks[0] + "/" + root.HB_FREE.previewOf(x.grant.decks[0])[0] + ".webp"; }); } catch (e) {}
   if (typeof module !== "undefined" && module.exports) module.exports = C; else root.MT_CATALOG = C;
 })(this);
