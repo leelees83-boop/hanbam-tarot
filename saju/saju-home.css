@@ -70,7 +70,6 @@
 .sj-seg input:checked+span{background:var(--hb-gold);color:var(--hb-bg-1);font-weight:700}
 .sj-seg input:focus-visible+span{outline:2px solid var(--hb-gold);outline-offset:2px}
 .sj-r3{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:6px;align-items:center}
-.sj-r2{display:grid;grid-template-columns:1fr;gap:10px}
 .sj-form select,.sj-sub select,.sj-sub input[type=date]{width:100%;min-height:46px;padding:0 8px;border:1px solid var(--hb-line);border-radius:8px;background:var(--hb-bg-1);color:var(--hb-ink);font:inherit;font-size:16px}
 .sj-form select:disabled,.sj-sub select:disabled{opacity:.45}
 .sj-chk{display:flex;align-items:center;gap:6px;min-height:46px;font-size:15px;color:var(--hb-ink);white-space:nowrap}
@@ -78,7 +77,6 @@
 .sj-chk[hidden]{display:none}
 .sj-f{display:grid;gap:4px}
 .sj-f>span{font-size:14px;color:var(--hb-dim)}
-.sj-dbb{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;border:1px solid var(--hb-gold);color:var(--hb-gold);font-size:12px;font-weight:400}
 .sj-err{min-height:1.3em;margin:0;font-size:15px;color:#7A4E8F;text-align:center}
 .sj-err:empty{min-height:0}
 .sj-form .sh-cta,.sj-sub .sh-cta{border:0;font-family:inherit;cursor:pointer;justify-self:center;width:100%;max-width:22rem}
@@ -134,7 +132,7 @@
 .sj-disc{margin:18px 0 0;padding:12px 0 0;border-top:1px solid var(--hb-line-soft)}
 .sj-disc p{margin:0 0 4px;font-size:12px;line-height:1.5;color:var(--hb-dim);text-align:center}
 .sj-sub{display:grid;gap:10px;max-width:30rem;margin:14px auto 0}
-@media(min-width:720px){.sj-r2{grid-template-columns:1fr 1fr}.sj-p b{font-size:30px}}
+@media(min-width:720px){.sj-p b{font-size:30px}}
 @media(min-width:1100px){.sj-form,.sj-sub{max-width:36rem}.sj-out{padding:30px 34px}.sj-head h2{font-size:30px}.sj-sum li{font-size:18px}.sj-b h3{font-size:20px}.sj-b>p,.sj-list span{font-size:17px}.sj-p b{max-width:84px;font-size:36px}.sj-tl li{flex-basis:15rem}}
 .sj-pline{margin:0 0 10px;text-align:center;font-size:17px;font-weight:700;letter-spacing:.02em;color:var(--hb-ink)}
 /* 12-31 새 메뉴 7개: 60갑자 카드 그림 줄 · 꿈 낱말 칩 */

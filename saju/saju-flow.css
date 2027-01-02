@@ -38,12 +38,6 @@
 .sf-nums input::-webkit-inner-spin-button,.sf-nums input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .sf-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .sf-chks{display:flex;justify-content:center;gap:18px}
-.sf-more{border:1px solid var(--hb-line-soft);border-radius:10px;background:rgba(255,253,246,.7);padding:0 12px;text-align:left}
-.sf-more summary{min-height:44px;display:flex;align-items:center;gap:6px;font-size:15px;color:var(--hb-dim);cursor:pointer;list-style:none}
-.sf-more summary::-webkit-details-marker{display:none}
-.sf-more summary::before{content:"＋";color:var(--hb-gold)}
-.sf-more[open] summary::before{content:"－"}
-.sf-more .sj-r2{padding:0 0 12px}
 
 /* ── 일주 카드 연출 ── */
 .sf-reveal{position:absolute;inset:-4%;z-index:5;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,rgba(255,250,236,.97) 0,rgba(251,245,231,.94) 58%,rgba(251,245,231,0) 72%)}
@@ -197,7 +191,7 @@
 
 /* 12-31 님 "가독성 색도 살짝": 작은 글씨 한 단계 키우고, 아랫줄 안내는 줄간격 넉넉히, 준비 중 버튼 글자가 한 글자씩 끊기지 않게. 배치·문구·그림은 그대로 */
 .sh-t em,.sh-dream em{font-size:12.5px}
-.sh-mini small,.sh-read .sh-cat,.sh-bar span,.sj-dbb,.sj-kick,.sj-badges span,.sj-p small,.sj-p em,.sj-p span,.sj-bars li>span i,.sj-tl small,.sj-tl span,.sj-list small{font-size:13px}
+.sh-mini small,.sh-read .sh-cat,.sh-bar span,.sj-kick,.sj-badges span,.sj-p small,.sj-p em,.sj-p span,.sj-bars li>span i,.sj-tl small,.sj-tl span,.sj-list small{font-size:13px}
 .sj-p b i{font-size:12.5px;opacity:.95}
 .sj-p .hs{font-size:12px}
 .sj-disc p{font-size:13px;line-height:1.65;word-break:keep-all;color:#54483C}

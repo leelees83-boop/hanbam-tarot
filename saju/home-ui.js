@@ -15,7 +15,9 @@ const NAME = { chart: '내 사주 · 만세력', luck: '대운·세운', today: 
 const DEEP = ['chart_deep', 'compat_deep', 'luck_deep', 'day_deep', 'month_deep', 'year_deep', 'tojeong', 'move', 'goodday'];
 let lastOther = null, lastMode = 'romance'; // 궁합 상대: 이 화면 메모리에만, 저장 안 함
 const EL = { 목: 'wood', 화: 'fire', 토: 'earth', 금: 'metal', 수: 'water' };
-const DB_BADGE = { midnight: '자정 경계', jasi: '자시 경계(23시)', splitJasi: '야자시·조자시 분리' };
+/* 01-02 님 지시서: '태어난 곳·하루가 바뀌는 때' 칸 없앰 → 계산은 서울 표준시(KST) 고정. 과거 서머타임·UTC+8:30만 반영, 해 기준 보정 없음.
+   옛 기록에 경도·하루 경계 값이 남아 있어도 읽지 않음 */
+function kst(i) { const o = Object.assign({}, i); delete o.regionLongitude; delete o.dayBoundary; o.useTrueSolarTime = false; o.useHistoricalDst = true; return o; }
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -47,13 +49,10 @@ function syncForm(f, p) {
   const tu = f.elements[p + 'tu'].checked;
   f.elements[p + 'h'].disabled = tu; f.elements[p + 'mi'].disabled = tu;
 }
-function syncBadge() {
-  const b = $('#sjDb'); if (b) b.textContent = DB_BADGE[form.elements.db.value] || '';
-}
-form.addEventListener('change', () => { syncForm(form, ''); syncBadge(); });
-syncForm(form, ''); syncBadge();
+form.addEventListener('change', () => { syncForm(form, ''); });
+syncForm(form, '');
 
-function readInput(f, p, withPlace) {
+function readInput(f, p) {
   const v = (n) => f.elements[p + n];
   const input = {
     calendar: v('cal').value === 'lunar' ? 'lunar' : 'solar',
@@ -63,8 +62,7 @@ function readInput(f, p, withPlace) {
   if (v('tu').checked) input.timeUnknown = true; else { input.hour = +v('h').value; input.minute = +v('mi').value; }
   const g = v('g') && [...f.querySelectorAll('[name="' + p + 'g"]')].find((r) => r.checked);
   if (g) input.gender = g.value;
-  if (withPlace) { input.regionLongitude = +f.elements.place.value; input.dayBoundary = f.elements.db.value; }
-  return input;
+  return kst(input);
 }
 function writeInput(i) {
   const e = form.elements;
@@ -74,9 +72,7 @@ function writeInput(i) {
   e.tu.checked = !!i.timeUnknown;
   if (!i.timeUnknown) { e.h.value = i.hour; e.mi.value = i.minute || 0; }
   [...form.querySelectorAll('[name="g"]')].forEach((r) => (r.checked = r.value === i.gender));
-  if (i.regionLongitude != null && [...e.place.options].some((o) => +o.value === i.regionLongitude)) e.place.value = String(i.regionLongitude);
-  if (i.dayBoundary) e.db.value = i.dayBoundary;
-  syncForm(form, ''); syncBadge();
+  syncForm(form, '');
   form.dispatchEvent(new Event('input', { bubbles: true })); // 팔괘 다이얼도 따라 바뀜
 }
 
@@ -96,7 +92,7 @@ function mini(o) {
 /* ── 01-01 님 "초등학생이 알아들을 정도로 한글로 풀어서": 보여 주기 직전에 한자 괄호를 빼고, 어려운 말은 처음 나올 때 괄호로 뜻을 붙임. 엔진 글은 그대로 두고 화면에서만 바꿈 ── */
 const EZ_SWAP = [
   [/원국(과|와)/g, '타고난 사주와'], [/원국(은|는)/g, '타고난 사주는'], [/원국(이|가)/g, '타고난 사주가'], [/원국(을|를)/g, '타고난 사주를'], [/원국/g, '타고난 사주'],
-  [/\s*\(년간 [^()]*\([^()]*\)[^()]*\)/g, ''], [/(와|과) 합이 이뤄/g, '$1 손을 잡아'], [/(와|과) 충이 있어/g, '$1 부딪히는 결이 있어'], [/명식/g, '사주'], [/진태양시/g, '해 기준 실제 시각'], [/절기 기준 KASI 정본/g, '한국천문연구원 절기 기준'], [/KASI/g, '한국천문연구원'],
+  [/\s*\(년간 [^()]*\([^()]*\)[^()]*\)/g, ''], [/(와|과) 합이 이뤄/g, '$1 손을 잡아'], [/(와|과) 충이 있어/g, '$1 부딪히는 결이 있어'], [/명식/g, '사주'], [/절기 기준 KASI 정본/g, '한국천문연구원 절기 기준'], [/KASI/g, '한국천문연구원'],
   [/\((?:자형|[\u4e00-\u9fff]{1,6})\)/g, ''], [/절기월/g, '절기로 나눈 달'], [/\s*→\s*[목화토금수]/g, ''],
 ];
 const EZ_REL = { 육합: '손잡아요', 삼합: '한편이 돼요', 반합: '반쯤 손잡아요', 가합: '살짝 손잡아요', 합: '손잡아요', 충: '부딪혀요', 형: '긴장해요', 파: '살짝 어긋나요', 해: '살짝 어긋나요' };
@@ -137,7 +133,7 @@ function ezR(r) { // 결과 전체를 쉬운 말로 (원본 r은 안 건드림)
     if (b.items && b.type !== 'bars') o.items = b.items.map((it) => Object.assign({}, it, { label: it.label != null ? easy(it.label) : it.label, text: it.text != null ? easy(it.text) : it.text, note: it.note ? easy(it.note) : it.note }));
     return o;
   };
-  return Object.assign({}, r, { summary3: (r.summary3 || []).map(easy), blocks: (r.blocks || []).map(B), badges: (r.badges || []).map(easy) });
+  return Object.assign({}, r, { summary3: (r.summary3 || []).map(easy), blocks: (r.blocks || []).map(B), badges: (r.badges || []).filter((b) => !/경계|야자시|조자시|진태양시/.test(b)).map((b) => (b === 'KST 표준시' ? '서울 표준시' : easy(b))) });
 }
 /* ── 01-01 님 "타로처럼 플레이 누르면 리딩 읽기 버튼": 타로와 같은 tts.js(기기 기본 음성)로 읽음. 못 읽는 기기엔 버튼을 안 그림(자리도 안 잡음) ── */
 function ttsText(title, r) {
@@ -512,7 +508,7 @@ function compatForm(mode) {
     ev.preventDefault();
     const e = $('.sj-err', f); e.textContent = '';
     try {
-      const other = compute(readInput(f, 'o', false));
+      const other = compute(readInput(f, 'o'));
       const md = f.elements.mode.value;
       lastOther = other; lastMode = md;
       const r = menu('compat', { me, other, mode: md });
@@ -531,7 +527,7 @@ function fillOther(f) {
 form.addEventListener('submit', (ev) => {
   ev.preventDefault(); err.textContent = '';
   try {
-    const input = readInput(form, '', true);
+    const input = readInput(form, '');
     const o = compute(input);
     me = o; meInput = input; mini(o);
     document.dispatchEvent(new CustomEvent('sj:me', { detail: { me: o, input } })); // flow-ui.js: 일주 카드 연출·흐름 그래프
@@ -556,7 +552,7 @@ document.addEventListener('click', (ev) => {
   }
   if (t.hasAttribute('data-edit')) { form.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   if (t.dataset.open) {
-    const i = reopenRecord(t.dataset.open); if (!i) return;
+    const i0 = reopenRecord(t.dataset.open); if (!i0) return; const i = kst(i0);
     try { writeInput(i); me = compute(i); meInput = i; mini(me); document.dispatchEvent(new CustomEvent('sj:me', { detail: { me, input: i, quiet: true } })); render('chart', menu('chart', { me })); } catch (e) { fail(e); }
     return;
   }
@@ -568,7 +564,8 @@ document.addEventListener('click', (ev) => {
   const m = location.search.match(/[?&]r=([a-z0-9]{4,14})(?:&|$)/); if (!m) return;
   try { history.replaceState(null, '', location.pathname + '#me'); } catch (_) {}
   const e = logAll().find((x) => x.k === m[1]); if (!e || !e.in) return;
-  try { writeInput(e.in); me = compute(e.in); meInput = e.in; mini(me); document.dispatchEvent(new CustomEvent('sj:me', { detail: { me, input: e.in, quiet: true } })); open(e.id, e.opt || {}); } catch (err2) { fail(err2); }
+  const ein = kst(e.in);
+  try { writeInput(ein); me = compute(ein); meInput = ein; mini(me); document.dispatchEvent(new CustomEvent('sj:me', { detail: { me, input: ein, quiet: true } })); open(e.id, e.opt || {}); } catch (err2) { fail(err2); }
 })();
 
 /* 아래 탭 '오늘 운세'(#today) — 이미 펼쳤으면 오늘의 사주로 */

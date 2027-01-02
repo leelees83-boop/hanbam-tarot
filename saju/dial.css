@@ -94,7 +94,6 @@
 .sf-in.p8{max-width:560px;margin:0 auto;text-align:center;color:var(--ink);font-family:var(--serif)}
 .p8 *,.p8 *::before,.p8 *::after{box-sizing:border-box}
 .p8-chk[hidden]{display:none}
-.p8 .sf-more{margin:12px 0 0;text-align:left}
 .p8 .sj-err{min-height:1.4em;margin:10px 0 0;text-align:center}
 .p8 .sj-local{margin:4px 0 0;font-size:13px;color:var(--dim);text-align:center}
 .p8 .sf-reveal{border-radius:50%}
